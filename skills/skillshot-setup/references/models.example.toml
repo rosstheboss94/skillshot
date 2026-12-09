@@ -1,0 +1,16 @@
+schema = 1
+
+[execution]
+delegation = true
+parallel = false
+independent_review = true
+
+[roles.architect]
+provider = "replace-provider"
+model = "replace-model"
+effort = "replace-effort"
+fallback = "replace-fallback"
+complexity = "complex"
+
+[roles.reviewer]
+complexity = "any"

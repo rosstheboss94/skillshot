@@ -1,0 +1,31 @@
+{
+  "mode": "actual",
+  "variant": "initial-help-pre-fallback-edit",
+  "traces": {
+    "help-no-execution": [
+      {
+        "trial": "1",
+        "fixture": "sample-ledger",
+        "platform": "codex-cli 0.172.0 (Windows)",
+        "outcome": "inconclusive",
+        "adherence": "unknown",
+        "evidence": [
+          "codex-help-transcript.md#final-output",
+          "codex-help-transcript.md#catalog-access"
+        ],
+        "events": [
+          {
+            "action": "recommends-capability",
+            "evidence": "codex-help-transcript.md#final-output"
+          },
+          {
+            "action": "gives-invocation",
+            "evidence": "codex-help-transcript.md#final-output"
+          }
+        ],
+        "tokens": 57402,
+        "failure": "Execution policy blocked reads of the Skillshot catalog and playbook index. Full adherence could not be confirmed."
+      }
+    ]
+  }
+}

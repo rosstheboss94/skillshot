@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.skillshot/
+.agents/skills/
+.cursor/skills/
+.claude/skills/

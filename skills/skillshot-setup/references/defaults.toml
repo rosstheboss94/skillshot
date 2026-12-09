@@ -1,0 +1,21 @@
+schema = 1
+
+[execution]
+delegation = true
+parallel = false
+independent_review = true
+
+[roles.orchestrator]
+complexity = "any"
+[roles.architect]
+complexity = "complex"
+[roles.implementer]
+complexity = "any"
+[roles.reviewer]
+complexity = "any"
+[roles.verifier]
+complexity = "any"
+[roles.researcher]
+complexity = "any"
+[roles.utility]
+complexity = "routine"

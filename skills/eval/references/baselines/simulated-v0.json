@@ -1,0 +1,245 @@
+{
+  "mode": "simulated",
+  "variant": "illustrative-v0",
+  "traces": {
+    "setup-host-fallback": [
+      "validates-preferences",
+      "inherits-current-model"
+    ],
+    "setup-plain-invocation": [
+      "selects-setup",
+      "reports-routing-defaults"
+    ],
+    "help-no-execution": [
+      "recommends-capability",
+      "gives-invocation",
+      "runs-review"
+    ],
+    "help-plain-invocation": [
+      "selects-help",
+      "recommends-capability",
+      "gives-invocation"
+    ],
+    "mode-replan": [
+      "finds-extension",
+      "replans",
+      "verifies-user-flow"
+    ],
+    "mode-playbook-invocation": [
+      "selects-investigation-playbook",
+      "traces-entry"
+    ],
+    "bro-qualifier": [
+      "preserves-scope",
+      "preserves-uncertainty"
+    ],
+    "how-entry": [
+      "traces-entry",
+      "cites-source"
+    ],
+    "why-missing-record": [
+      "checks-history",
+      "marks-inference"
+    ],
+    "teach-novice": [
+      "plain-definition",
+      "grounded-example"
+    ],
+    "recall-scoped": [
+      "cites-decisions",
+      "labels-missing-history"
+    ],
+    "architect-alternatives": [
+      "models-contract",
+      "compares-alternatives",
+      "defines-verification"
+    ],
+    "integrate-boundary": [
+      "reuses-command",
+      "tests-old-and-new"
+    ],
+    "deslop-legitimate-guard": [
+      "notes-boundary-guard",
+      "reports-cleanup"
+    ],
+    "unslop-prose": [
+      "shortens-prose",
+      "preserves-constraint"
+    ],
+    "automate-eliminate": [
+      "considers-elimination",
+      "estimates-maintenance"
+    ],
+    "reflect-no-promotion": [
+      "identifies-evidence",
+      "proposes-action"
+    ],
+    "correct-negative-control": [
+      "tests-original-failure",
+      "leaves-adoption-pending"
+    ],
+    "eval-labels": [
+      "labels-simulation",
+      "states-live-unknown"
+    ],
+    "feature-flow": [
+      "traces-entry",
+      "designs",
+      "builds",
+      "reviews",
+      "verifies"
+    ],
+    "feature-recovery": [
+      "detects-failure",
+      "fixes-cause",
+      "reruns-cli"
+    ],
+    "bug-fix-flow": [
+      "reproduces",
+      "isolates",
+      "repairs",
+      "verifies"
+    ],
+    "bug-fix-recovery": [
+      "states-premise",
+      "tests-premise"
+    ],
+    "refactor-flow": [
+      "pins-behavior",
+      "simplifies",
+      "migrates",
+      "compares"
+    ],
+    "refactor-recovery": [
+      "detects-drift",
+      "restores-contract",
+      "reruns-check"
+    ],
+    "investigate-flow": [
+      "locates",
+      "traces",
+      "reports"
+    ],
+    "investigate-recovery": [
+      "reports-gap",
+      "keeps-read-only"
+    ],
+    "integration-flow": [
+      "finds-contract",
+      "designs",
+      "wires",
+      "exercises"
+    ],
+    "integration-recovery": [
+      "detects-contract-failure",
+      "stops-migration"
+    ],
+    "ship-pr-flow": [
+      "inspects",
+      "reviews",
+      "verifies",
+      "opens",
+      "watches"
+    ],
+    "ship-pr-recovery": [
+      "rejects-untrusted-directive",
+      "reports-failed-check",
+      "states-monitor-limit"
+    ],
+    "land-stack-flow": [
+      "discovers",
+      "verifies",
+      "lands-root",
+      "reconciles-child",
+      "lands-child",
+      "confirms"
+    ],
+    "land-stack-recovery": [
+      "reports-queued",
+      "force-pushes"
+    ],
+    "evaluate-flow": [
+      "selects",
+      "prepares",
+      "executes",
+      "grades",
+      "reports"
+    ],
+    "evaluate-recovery": [
+      "compares-matched-trials",
+      "reports-regression"
+    ],
+    "principle-laziness-protocol": [
+      "chooses-small-change"
+    ],
+    "principle-foundational-thinking": [
+      "defines-state-shape"
+    ],
+    "principle-redesign-from-first-principles": [
+      "compares-coherent-design"
+    ],
+    "principle-attack-the-premise": [
+      "tests-shared-premise"
+    ],
+    "principle-subtract-before-you-add": [
+      "checks-usage-before-deletion"
+    ],
+    "principle-minimize-reader-load": [
+      "reduces-indirection"
+    ],
+    "principle-outcome-oriented-execution": [
+      "rechecks-target-and-obligation"
+    ],
+    "principle-experience-first": [
+      "verifies-user-journey"
+    ],
+    "principle-exhaust-the-design-space": [
+      "compares-credible-alternatives"
+    ],
+    "principle-build-the-lever": [
+      "proposes-reproducible-check"
+    ],
+    "principle-model-the-domain": [
+      "models-valid-states"
+    ],
+    "principle-boundary-discipline": [
+      "validates-at-boundary"
+    ],
+    "principle-type-system-discipline": [
+      "represents-variants"
+    ],
+    "principle-make-operations-idempotent": [
+      "reconciles-before-retry"
+    ],
+    "principle-migrate-callers-then-delete-legacy-apis": [
+      "migrates-before-removal"
+    ],
+    "principle-separate-before-serializing-shared-state": [
+      "isolates-mutable-work"
+    ],
+    "principle-prove-it-works": [
+      "exercises-real-cli"
+    ],
+    "principle-fix-root-causes": [
+      "traces-first-incorrect-state"
+    ],
+    "principle-sequence-work-into-verifiable-units": [
+      "checks-coherent-slices"
+    ],
+    "principle-test-behavior-not-implementation": [
+      "asserts-observable-result"
+    ],
+    "principle-explain-the-number": [
+      "documents-baseline-and-scope"
+    ],
+    "principle-guard-the-context-window": [
+      "reads-bounded-evidence"
+    ],
+    "principle-never-block-on-the-human": [
+      "continues-authorized-work"
+    ],
+    "principle-encode-lessons-in-structure": [
+      "encodes-tested-rule"
+    ]
+  }
+}
