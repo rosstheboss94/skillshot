@@ -6,7 +6,7 @@ Accepted. Considered a custom runtime, three parallel plugin trees and native fo
 
 ## ADR 002 · Optional TOML role preferences
 
-Accepted. YAML matches skill frontmatter and the proposal, but standalone YAML parsing would require a dependency. TOML uses Python's standard library and supports strict typed configuration. Internal routing consumes data only. Native model settings belong to the host, and the resolver treats runtime capability facts as separate inputs. No auto-generated global rules or model slugs.
+Accepted. YAML matches skill frontmatter and the proposal. TOML supports strict typed configuration, and the routing command bundles its parser for offline use. Internal routing consumes data only. Native model settings belong to the host, and the resolver treats runtime capability facts as separate inputs. No auto-generated global rules or model slugs.
 
 ## ADR 003 · Evidence checks without an agent runner
 

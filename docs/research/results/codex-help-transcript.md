@@ -8,7 +8,7 @@ $skillshot-help which skill should I use to review this branch? Give an example 
 
 ## Catalog access
 
-The agent attempted to run `Get-Content` for the installed catalog and playbook index. Codex returned `rejected: blocked by policy` in each case. No repository edits or completed review action appeared in the session output. An earlier read-only smoke with a narrower code-complexity prompt also returned a recommendation after a catalog read was rejected.
+The agent attempted to run `Get-Content` for the installed catalog and ability index. Codex returned `rejected: blocked by policy` in each case. No repository edits or completed review action appeared in the session output. An earlier read-only smoke with a narrower code-complexity prompt also returned a recommendation after a catalog read was rejected.
 
 ## Final output
 

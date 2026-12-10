@@ -2,7 +2,7 @@ schema = 1
 
 [execution]
 delegation = true
-parallel = false
+parallel = true
 independent_review = true
 
 [roles.architect]

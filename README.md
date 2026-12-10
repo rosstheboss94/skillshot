@@ -1,15 +1,16 @@
 # Skillshot — Precision engineering for AI agents.
 
-An agent-agnostic engineering skills library that enables AI coding agents to architect, implement, verify, deliver, and continuously improve software through composable skills, engineering principles, and goal-driven playbooks.
+An agent-agnostic engineering skills library that enables AI coding agents to architect, implement, verify, deliver, and continuously improve software through composable skills, engineering principles, and goal-driven abilities.
 
 **Intentional execution. Verifiable outcomes. Continuous improvement.**
 
-Install the shared Agent Skills into your platform's native discovery location, then invoke one directly or type `skillshot <playbook>` in agent chat to coordinate a task. Model preferences are optional. The host retains control of model selection, tools, credentials and approvals. [Installation and configuration](docs/guides/installation.md) · [Platform compatibility](docs/guides/platforms.md).
+Install the shared Agent Skills into your platform's native discovery location, then invoke one directly or type `skillshot <ability>` in agent chat to coordinate a task. Model preferences are optional. The host retains control of model selection, tools, credentials and approvals. [Installation and configuration](docs/guides/installation.md) · [Platform compatibility](docs/guides/platforms.md).
 
 ```text
 skillshot setup
 skillshot help which skill should I use to review this branch?
 skillshot feature implement this feature and verify it works
+skillshot levelup create an ability for our recurring release checks
 $bro
 $how explain how this pipeline works
 $why was this architecture chosen?
@@ -32,7 +33,7 @@ Type `skillshot setup` or `skillshot help` in agent chat. To invoke a skill expl
 
 ## Explore the library
 
-- [Skill catalog](skills/skillshot-mode/references/catalog.md), [engineering principles](skills/skillshot-mode/references/principles/INDEX.md) and [playbooks](skills/skillshot-mode/references/playbooks/INDEX.md)
+- [Skill catalog](skills/skillshot-mode/references/catalog.md), [engineering principles](skills/skillshot-mode/references/principles/INDEX.md) and [abilities](skills/skillshot-mode/references/abilities/INDEX.md)
 - [Architecture](docs/architecture/README.md) and [decision records](docs/decisions/README.md)
 - [Evaluation workflow](skills/eval/references/README.md) and [verification results](docs/research/verification.md)
 - [Contributing](docs/guides/contributing.md) and [controlled improvement](skills/skillshot-mode/references/improvement.md)

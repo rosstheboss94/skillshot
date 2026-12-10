@@ -1,8 +1,8 @@
-# Playbooks
+# Abilities
 
 Choose the workflow by its requested outcome. Step dependencies indicate when evidence is available. Repeat or narrow a phase if its inputs change. The last step supplies evidence for the completion criteria.
 
-Type `skillshot` followed by a playbook ID or its title and any task details. For example, `skillshot investigate how this pipeline works`.
+Type `skillshot` followed by an ability ID or its title and any task details. For example, `skillshot investigate how this pipeline works`.
 
 - `feature` · [Feature development](feature.md). Add behavior against an agreed outcome.
 - `bug-fix` · [Bug fix](bug-fix.md). Restore expected behavior at its actual entry point.

@@ -67,16 +67,19 @@ function checkRouting(root) {
   const directory = join(root, 'skills/skillshot-setup/references');
   const defaults = template(join(directory, 'defaults.toml'));
   const sample = template(join(directory, 'models.example.toml'));
-  const execution = new Map([...defaults.get('execution'), ...(sample.get('execution') ?? [])]);
-  if (flags.some(flag => !execution.has(flag)) ||
-      (execution.get('parallel') && !execution.get('delegation'))) {
+  const defaultExecution = defaults.get('execution') ?? new Map();
+  const executionOverrides = sample.get('execution') ?? new Map();
+  const execution = new Map([...defaultExecution, ...executionOverrides]);
+  if (flags.some(flag => !defaultExecution.has(flag)) ||
+      (defaultExecution.get('parallel') && !defaultExecution.get('delegation')) ||
+      (executionOverrides.get('parallel') && !execution.get('delegation'))) {
     throw new Error('Invalid effective routing flags');
   }
   for (const role of roles) {
     const section = 'roles.' + role;
     if (!defaults.has(section)) throw new Error('Missing routing defaults for ' + role);
     const fields = new Map([...defaults.get(section), ...(sample.get(section) ?? [])]);
-    if (!fields.has('model') && ['provider', 'effort', 'fallback'].some(key => fields.has(key))) {
+    if (!fields.has('model') && ['provider', 'fallback'].some(key => fields.has(key))) {
       throw new Error('Routing role requires a model: ' + role);
     }
   }
@@ -117,11 +120,11 @@ export function validate(checkout, names) {
   const skillRoot = join(root, 'skills');
   const mode = join(skillRoot, 'skillshot-mode', 'references');
   const principles = markdown(join(mode, 'principles')).filter(path => basename(path) !== 'INDEX.md');
-  const playbooks = markdown(join(mode, 'playbooks')).filter(path => basename(path) !== 'INDEX.md');
+  const abilities = markdown(join(mode, 'abilities')).filter(path => basename(path) !== 'INDEX.md');
   const units = {
     skill: new Set(names),
     principle: new Set(principles.map(path => basename(path, '.md'))),
-    playbook: new Set(playbooks.map(path => basename(path, '.md'))),
+    ability: new Set(abilities.map(path => basename(path, '.md'))),
   };
   const errors = [];
   let coverage = new Map();
@@ -179,14 +182,14 @@ export function validate(checkout, names) {
   for (const [kind, catalog, pattern, pathFor] of [
     ['skill', join(mode, 'catalog.md'), /^\.\.\/\.\.\/[^/]+\/SKILL\.md$/, name => '../../' + name + '/SKILL.md'],
     ['principle', join(mode, 'principles', 'INDEX.md'), /^[^/]+\.md$/, name => name + '.md'],
-    ['playbook', join(mode, 'playbooks', 'INDEX.md'), /^[^/]+\.md$/, name => name + '.md'],
+    ['ability', join(mode, 'abilities', 'INDEX.md'), /^[^/]+\.md$/, name => name + '.md'],
   ]) {
     const found = new Set(links(read(catalog)).filter(link => pattern.test(link)));
     const expected = new Set([...units[kind]].map(pathFor));
     if (!sameSet(found, expected)) errors.push(relative(root, catalog) + ': catalog differs from discovered inventory');
   }
 
-  for (const path of playbooks) {
+  for (const path of abilities) {
     const seen = new Set();
     for (const [, step, role, needs] of read(path).matchAll(/^\| ([a-z-]+) \| ([A-Za-z]+) \| ([^|]+?) \| .+ \|$/gm)) {
       if (seen.has(step) || !roles.has(role.toLowerCase()) ||
@@ -195,7 +198,7 @@ export function validate(checkout, names) {
       }
       seen.add(step);
     }
-    const target = 'playbook:' + basename(path, '.md');
+    const target = 'ability:' + basename(path, '.md');
     const checked = coverage.get(target) ?? new Set();
     if (!seen.size || !sameSet(checked, new Set(['positive', 'negative']))) {
       errors.push(relative(root, path) + ': missing steps or success/recovery cases');

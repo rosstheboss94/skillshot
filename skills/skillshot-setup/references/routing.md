@@ -1,6 +1,6 @@
 # Model routing
 
-Skillshot stores preferences separately from host configuration. The defaults are [bundled](defaults.toml). Use `~/.skillshot/models.toml` for user preferences and `<project>/.skillshot/models.toml` for trusted project preferences. Missing files are optional. Paths are explicit when using the validator. A project file takes precedence field by field. Changing a provider resets that role's prior fields, and changing a model clears its old fallback and effort. A malformed file should be reported and ignored for the affected run rather than granting permission or silently using a conflicting selection.
+Skillshot stores preferences separately from host configuration. The defaults are [bundled](defaults.toml). Use `~/.skillshot/models.toml` for user preferences and `<project>/.skillshot/models.toml` for trusted project preferences. Missing files are optional. Paths are explicit when using the validator. A project file takes precedence field by field. Changing a provider resets that role's prior fields. Changing a model clears its old fallback and effort override, restoring the bundled effort unless the same override supplies an effort. Report and ignore malformed preferences for the affected run.
 
 | Role | Responsibility |
 |---|---|
@@ -12,11 +12,16 @@ Skillshot stores preferences separately from host configuration. The defaults ar
 | Researcher | Read the repository and scoped sources |
 | Utility | Perform routine transformations |
 
-Delegation is enabled by default. Assign focused tasks to subagents when the host permits it and the work benefits. Parallel execution requires an opt-in. Set `execution.delegation = false` to run all roles in the current agent. Set `execution.delegation`, `parallel` and `independent_review` to booleans. Role fields are optional `provider`, `model`, `effort`, `fallback` on that provider, and `complexity` of `any`, `routine` or `complex`. Copy [the sample](models.example.toml) and replace placeholders with native values. The structure rejects unknown keys. Use host credential storage.
+Delegation and parallel execution are enabled by default where the host permits them. Set `execution.parallel = false` for sequential execution or `execution.delegation = false` to run all roles in the current agent. Disabling delegation turns off bundled parallel execution. An explicit `parallel = true` requires delegation. Role fields are optional `provider`, `model`, `effort`, `fallback` on that provider, and `complexity` of `any`, `routine` or `complex`. The orchestrator prefers `xhigh` effort and all other roles prefer `medium`. Copy [the sample](models.example.toml) and replace placeholders with native values. The structure rejects unknown keys. Use host credential storage.
+
+Use `--list` to show the effective preferences as a Markdown table. Pass each existing preference file explicitly. The table includes `schema`, every execution flag, and each optional field for every role. `Unset` marks a field absent after merging. An unset complexity uses `any` for routing. Model IDs and effort values depend on the host. Provider and fallback require a model. Effort can apply to an inherited model.
 
 ```sh
-python3 skills/skillshot-setup/scripts/routing.py --project /project/.skillshot/models.toml
-python3 skills/skillshot-setup/scripts/routing.py --role reviewer --complexity complex --capabilities /tmp/host-capabilities.json
+sh skills/skillshot-setup/scripts/routing.sh --list --user ~/.skillshot/models.toml --project /project/.skillshot/models.toml
+sh skills/skillshot-setup/scripts/routing.sh --project /project/.skillshot/models.toml
+sh skills/skillshot-setup/scripts/routing.sh --role reviewer --complexity complex --capabilities /tmp/host-capabilities.json
 ```
 
-A capability snapshot records observed host facts. It accepts Boolean `delegation`, `parallel` and `isolated_review`, the active `provider` and a `models` object keyed by available model ID, with arrays of accepted effort values. Use an empty list when the model supports no observed effort values. Paths and model IDs are preferences or data only. The resolver does not change sessions, call providers or discover credentials. An isolated reviewer request falls back to a separate in-session pass if isolation is unavailable. Unavailable primary model falls back to a confirmed model on the same provider, then inherits. An unsupported effort is omitted. Orchestrator stays in the current session. Apply an orchestrator model choice through native startup settings before starting a session if supported. Report only observed routing actions.
+On Windows, use `.\skills\skillshot-setup\scripts\routing.ps1` with the same flags. The command uses Node.js 22 or newer and bundles the [smol-toml 1.9.1 parser](https://github.com/squirrelchat/smol-toml/tree/v1.9.1) under its BSD-3-Clause license.
+
+A capability snapshot records observed host facts. It accepts Boolean `delegation`, `parallel` and `isolated_review`, the active `provider`, the `current_model` ID and a `models` object keyed by available model ID, with arrays of accepted effort values. Use an empty list when the model supports no observed effort values. An isolated reviewer request falls back to a separate in-session pass if isolation is unavailable. An unavailable primary model falls back to a confirmed model on the same provider, then inherits. The resolver includes effort for a delegated role only when the snapshot confirms support for the selected or inherited model. The orchestrator stays in the current session. Apply its model and effort preferences through supported native startup settings before starting a session. Report only observed routing actions.
