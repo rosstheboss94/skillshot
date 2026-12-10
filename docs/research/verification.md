@@ -4,13 +4,13 @@
 
 | Mode | Evidence | Result |
 |---|---|---|
-| Static | `py -3 scripts/validate.py` | 16 skills, 24 principles and eight playbooks. All 59 scenarios and playbook dependencies validated. Metadata, links, routing sample and catalog parity passed. |
-| Tooling tests | `py -3 -m unittest discover -s tests` | All nine passed. Includes repeat installs and collision checks across all three layouts, routing fallback, trace checks, regression detection and evidence import. |
-| Simulated | `py -3 skills/eval/scripts/evaluate.py simulated` | 59 hand-authored example traces passed. The intentionally defective baseline passed 56. Comparison identified three improvements and the reverse comparison flagged three regressions. |
-| Native discovery | `py -3 scripts/verify_codex.py` | Local Codex CLI 0.172.0 app-server discovered and enabled all 16 project skills with zero loader errors. |
+| Static | Initial static validator | 16 skills, 24 principles and eight abilities. All 59 scenarios and ability dependencies validated. Metadata, links, routing sample and catalog parity passed. |
+| Tooling tests | Original tooling test suite | All nine passed. Includes repeat installs and collision checks across all three layouts, routing fallback, trace checks, regression detection and evidence import. |
+| Simulated | Original evaluation runner | 59 hand-authored example traces passed. The intentionally defective baseline passed 56. Comparison identified three improvements and the reverse comparison flagged three regressions. |
+| Native discovery | Initial Codex discovery probe | Local Codex CLI 0.172.0 app-server discovered and enabled all 16 project skills with zero loader errors. |
 | Actual agent | [Codex transcript](results/codex-help-transcript.md) and [scored input](results/codex-help-trial.json) | One formal help trial returned the requested recommendation and invocation. It remained inconclusive because the local policy blocked reference reads. No observed behavior baseline was established. |
 | Actual agent | Codex CLI 0.172.0 with the `help-plain-invocation` prompt | Codex selected `skillshot-help` from metadata and recommended Deslop with example invocations. Windows policy blocked reading the skill body, so full adherence remains unverified. |
-| Actual agent | Codex CLI 0.172.0 with the `mode-playbook-invocation` prompt | Codex identified the Investigate playbook from `skillshot investigate`. Windows policy blocked reading the instructions and fixture, so the investigation could not run. |
+| Actual agent | Codex CLI 0.172.0 with the `mode-ability-invocation` prompt | Codex identified the Investigate ability from `skillshot investigate`. Windows policy blocked reading the instructions and fixture, so the investigation could not run. |
 | Actual agent | Codex CLI 0.172.0 with the `setup-plain-invocation` prompt | Codex selected `skillshot-setup` from `skillshot setup`. Windows policy blocked reading the skill, so the agent could not verify the defaults. |
 
 The simulated suite exercises the evaluation machinery and documented workflow gates. The native discovery probe has no model calls. Measuring instruction-following reliability requires matched live trials.

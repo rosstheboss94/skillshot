@@ -1,10 +1,10 @@
 import { execFileSync, spawn } from 'node:child_process';
 import {
-  existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
-  realpathSync, renameSync, rmSync, writeFileSync,
+  existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
+  realpathSync, renameSync, rmSync, rmdirSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { validate } from './validate.mjs';
@@ -17,7 +17,7 @@ const platforms = new Map([
   ['claude', '.claude'],
 ]);
 const usage = {
-  install: 'install <codex|cursor|claude> <project directory | --user>',
+  install: 'install <codex|cursor|claude> <project directory | --user> [--update]',
   validate: 'validate',
   'verify-codex': 'verify-codex',
 };
@@ -36,6 +36,9 @@ function skillNames() {
 }
 
 function manifest(base, path = base, files = new Map()) {
+  if (basename(base) === 'skillshot-mode' && path === join(base, 'references', 'abilities', 'custom')) {
+    return files;
+  }
   const entry = lstatSync(path);
   if (entry.isSymbolicLink()) throw new Error(`Linked package entry: ${path}`);
   if (entry.isDirectory()) {
@@ -50,7 +53,84 @@ function manifest(base, path = base, files = new Map()) {
   return files;
 }
 
-function install(platform, scopeRoot) {
+function updateFile(path, destination) {
+  for (let directory = dirname(path); directory !== destination; directory = dirname(directory)) {
+    const entry = findEntry(directory);
+    if (entry && !entry.isDirectory()) throw new Error(`Expected an unlinked directory: ${directory}`);
+  }
+  const entry = findEntry(path);
+  if (entry && !entry.isFile()) throw new Error(`Expected an unlinked file: ${path}`);
+  return entry ? readFileSync(path) : undefined;
+}
+
+function applyUpdate(destination, changes) {
+  const parent = dirname(destination);
+  mkdirSync(destination, { recursive: true });
+  const staging = mkdtempSync(join(parent, 'skillshot-'));
+  const applied = [];
+  const created = new Set();
+  let backup;
+  try {
+    if ([...changes.values()].some(({ before }) => before !== undefined)) {
+      backup = mkdtempSync(join(parent, 'skillshot-backup-'));
+    }
+    for (const [path, { before, after }] of changes) {
+      const staged = join(staging, path);
+      mkdirSync(dirname(staged), { recursive: true });
+      writeFileSync(staged, after);
+      if (before !== undefined) {
+        const saved = join(backup, path);
+        mkdirSync(dirname(saved), { recursive: true });
+        writeFileSync(saved, before);
+      }
+    }
+    for (const [path, { before }] of changes) {
+      const target = join(destination, path);
+      const actual = updateFile(target, destination);
+      if (!(before === undefined ? actual === undefined : actual?.equals(before))) {
+        throw new Error(`Installed file changed during update: ${target}`);
+      }
+      const missing = [];
+      for (let directory = dirname(target); directory !== destination && !findEntry(directory);
+        directory = dirname(directory)) {
+        missing.push(directory);
+      }
+      for (const directory of missing.reverse()) {
+        mkdirSync(directory);
+        created.add(directory);
+      }
+      const staged = join(staging, path);
+      if (before === undefined) linkSync(staged, target);
+      else renameSync(staged, target);
+      applied.push(path);
+    }
+    return backup;
+  } catch (error) {
+    try {
+      for (const path of applied.reverse()) {
+        const target = join(destination, path);
+        const { before, after } = changes.get(path);
+        if (!updateFile(target, destination)?.equals(after)) continue;
+        if (before === undefined) unlinkSync(target);
+        else {
+          const restore = join(staging, path);
+          writeFileSync(restore, before);
+          renameSync(restore, target);
+        }
+      }
+      for (const directory of [...created].sort((a, b) => b.length - a.length)) {
+        if (readdirSync(directory).length === 0) rmdirSync(directory);
+      }
+    } catch (rollbackError) {
+      throw new Error(`${error.message}. Rollback failed: ${rollbackError.message}. Backups: ${backup ?? 'none'}`);
+    }
+    throw new Error(backup ? `${error.message}. Backups: ${backup}` : error.message);
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+function install(platform, scopeRoot, update = false) {
   const scope = realpathSync(scopeRoot);
   if (!lstatSync(scope).isDirectory()) throw new Error(`Expected a scope directory: ${scope}`);
   const parent = join(scope, platforms.get(platform));
@@ -63,23 +143,37 @@ function install(platform, scopeRoot) {
   const names = skillNames();
   if (!names.length) throw new Error('The skill library is empty');
   const pending = new Map();
+  const changes = new Map();
+  const updated = new Set();
   for (const name of names) {
     const target = join(destination, name);
     const entry = findEntry(target);
     const input = join(source, name);
     const files = manifest(input);
+    if (entry && !entry.isDirectory()) throw new Error(`Expected an unlinked skill directory: ${target}`);
+    if (update) {
+      for (const [path, after] of files) {
+        const relativePath = join(name, path);
+        const before = updateFile(join(destination, relativePath), destination);
+        if (!before?.equals(after)) {
+          changes.set(relativePath, { before, after });
+          updated.add(name);
+        }
+      }
+      continue;
+    }
     if (!entry) {
       pending.set(name, files);
       continue;
     }
-    if (!entry.isDirectory()) throw new Error(`Expected an unlinked skill directory: ${target}`);
     const installed = manifest(target);
     if (installed.size !== files.size ||
         [...files].some(([path, contents]) => !installed.get(path)?.equals(contents))) {
       throw new Error(`Skill differs at ${target}; review it before replacing`);
     }
   }
-  if (!pending.size) return 0;
+  if (update) return { count: updated.size, backup: changes.size ? applyUpdate(destination, changes) : undefined };
+  if (!pending.size) return { count: 0 };
 
   mkdirSync(destination, { recursive: true });
   const staging = mkdtempSync(join(parent, 'skillshot-'));
@@ -99,7 +193,7 @@ function install(platform, scopeRoot) {
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }
-  return pending.size;
+  return { count: pending.size };
 }
 
 function discover(cwd, configHome) {
@@ -186,11 +280,18 @@ async function main([command, ...args]) {
     console.log(`Usage: ${syntax}`);
     return 0;
   }
-  if (command === 'install' && args.length === 2 && platforms.has(args[0])) {
-    const [platform, target] = args;
-    const count = install(platform, target === '--user' ? homedir() : target);
-    console.log(count ? `Installed ${count} skills` : 'Skillshot is already installed');
-    return 0;
+  if (command === 'install' && platforms.has(args[0])) {
+    const [platform, ...options] = args;
+    const targets = options.filter(option => option !== '--update');
+    const update = targets.length !== options.length;
+    if (targets.length === 1 && options.length <= 2 &&
+        (targets[0] === '--user' || !targets[0].startsWith('--'))) {
+      const [target] = targets;
+      const { count, backup } = install(platform, target === '--user' ? homedir() : target, update);
+      console.log(count ? `${update ? 'Updated' : 'Installed'} ${count} skills` : 'Skillshot is already installed');
+      if (backup) console.log(`Backed up replaced files to ${backup}`);
+      return 0;
+    }
   }
   if (command === 'validate' && !args.length) {
     const report = validate(root, skillNames());

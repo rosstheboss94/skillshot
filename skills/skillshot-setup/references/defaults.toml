@@ -2,20 +2,27 @@ schema = 1
 
 [execution]
 delegation = true
-parallel = false
+parallel = true
 independent_review = true
 
 [roles.orchestrator]
 complexity = "any"
+effort = "xhigh"
 [roles.architect]
 complexity = "complex"
+effort = "medium"
 [roles.implementer]
 complexity = "any"
+effort = "medium"
 [roles.reviewer]
 complexity = "any"
+effort = "medium"
 [roles.verifier]
 complexity = "any"
+effort = "medium"
 [roles.researcher]
 complexity = "any"
+effort = "medium"
 [roles.utility]
 complexity = "routine"
+effort = "medium"

@@ -11,4 +11,4 @@ Execute and record outcome evidence in an approved scope. Reflect on failures an
 | One capability | Its skill, supporting reference or test |
 | General engineering decision | Principle leaf and relevant evaluations |
 
-Capture source, observed failure, proposed owner and scope, prior constraints, baseline/candidate evidence, review outcome and rollback in the change record. A repeated task warrants a skill when judgment is reusable, a playbook when coordination is reusable, or a script when repeatability matters more than judgment.
+Capture source, observed failure, proposed owner and scope, prior constraints, baseline/candidate evidence, review outcome and rollback in the change record. A repeated task warrants a skill when judgment is reusable, an ability when coordination is reusable, or a script when repeatability matters more than judgment.

@@ -1,6 +1,6 @@
 ---
 name: eval
-description: "Evaluate Skillshot skills, principles or playbooks with local scenario checks and observed evidence. Use for baselines, instruction adherence, regression testing and comparisons."
+description: "Evaluate Skillshot skills, principles or abilities with local scenario checks and observed evidence. Use for baselines, instruction adherence, regression testing and comparisons."
 ---
 
 # eval

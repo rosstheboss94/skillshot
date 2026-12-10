@@ -4,21 +4,21 @@
 
 ## Evidence modes
 
-- **Static** checks source structure, references, routing configuration, coverage and playbook step order. Run `sh scripts/validate.sh` or `.\scripts\validate.ps1` from the source checkout.
+- **Static** checks source structure, references, routing configuration, coverage and ability step order. Run `sh scripts/validate.sh` or `.\scripts\validate.ps1` from the source checkout.
 - **Simulated** grades hand-authored traces. The [illustrative baseline](baselines/simulated-v0.json) intentionally violates three contracts so comparison and nonzero exit paths can be exercised. It represents no historical release.
 - **Actual** imports records of native agent execution. Run native sessions in disposable fixtures, collect evidence, then score locally. A trace label is a grader annotation. Its evidence pointer is required and should refer to an observed action or result. The tool cannot authenticate a claim about a transcript.
 
 ```sh
-python3 skills/eval/scripts/evaluate.py simulated
-python3 skills/eval/scripts/evaluate.py simulated --target skill:bro
-python3 skills/eval/scripts/evaluate.py simulated --target playbook:ship-pr
-python3 skills/eval/scripts/evaluate.py simulated --target principle:prove-it-works
-python3 skills/eval/scripts/evaluate.py simulated --input skills/eval/references/baselines/simulated-v0.json --output /tmp/baseline.json
-python3 skills/eval/scripts/evaluate.py simulated --baseline /tmp/baseline.json
-python3 skills/eval/scripts/evaluate.py actual --scenario help-no-execution --input /tmp/trials.json
+sh skills/eval/scripts/evaluate.sh simulated
+sh skills/eval/scripts/evaluate.sh simulated --target skill:bro
+sh skills/eval/scripts/evaluate.sh simulated --target ability:ship-pr
+sh skills/eval/scripts/evaluate.sh simulated --target principle:prove-it-works
+sh skills/eval/scripts/evaluate.sh simulated --input skills/eval/references/baselines/simulated-v0.json --output /tmp/baseline.json
+sh skills/eval/scripts/evaluate.sh simulated --baseline /tmp/baseline.json
+sh skills/eval/scripts/evaluate.sh actual --scenario help-no-execution --input /tmp/trials.json
 ```
 
-Use `py -3` on Windows if the `python3` executable is unavailable. Commands run from the source checkout. With an installed library run the eval script from its installed location. Exit 0 indicates all selected contracts passed without a baseline regression, 1 indicates at least one failure or regression, and 2 indicates invalid input. Output files are created exclusively to preserve earlier evidence.
+On Windows, use `.\skills\eval\scripts\evaluate.ps1` with the same flags. These commands use Node.js 22 or newer. With an installed library, run the evaluation command from its installed location. Exit 0 indicates all selected contracts passed without a baseline regression, 1 indicates at least one failure or regression, and 2 indicates invalid input. Output files are created exclusively to preserve earlier evidence.
 
 ## Live trial protocol
 

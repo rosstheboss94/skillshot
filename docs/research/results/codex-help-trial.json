@@ -24,7 +24,7 @@
           }
         ],
         "tokens": 57402,
-        "failure": "Execution policy blocked reads of the Skillshot catalog and playbook index. Full adherence could not be confirmed."
+        "failure": "Execution policy blocked reads of the Skillshot catalog and ability index. Full adherence could not be confirmed."
       }
     ]
   }

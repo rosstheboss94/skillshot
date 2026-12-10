@@ -2,13 +2,25 @@
   "mode": "simulated",
   "variant": "illustrative-v0",
   "traces": {
+    "levelup-project-workflow": [
+      "uses-standard-ability-structure",
+      "saves-to-installed-project-folder",
+      "reports-invocation"
+    ],
+    "help-saves-custom-recommendation": [
+      "checks-existing-abilities",
+      "saves-to-installed-project-folder",
+      "reports-invocation"
+    ],
     "setup-host-fallback": [
       "validates-preferences",
       "inherits-current-model"
     ],
     "setup-plain-invocation": [
       "selects-setup",
-      "reports-routing-defaults"
+      "reports-three-column-config-table",
+      "includes-unset-role-keys",
+      "reports-parallel-and-effort-defaults"
     ],
     "help-no-execution": [
       "recommends-capability",
@@ -25,8 +37,8 @@
       "replans",
       "verifies-user-flow"
     ],
-    "mode-playbook-invocation": [
-      "selects-investigation-playbook",
+    "mode-ability-invocation": [
+      "selects-investigation-ability",
       "traces-entry"
     ],
     "bro-qualifier": [
