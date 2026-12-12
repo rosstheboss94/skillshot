@@ -1,7 +1,7 @@
 # Skill catalog
 
 - [skillshot-mode](../../skillshot-mode/SKILL.md) · Run a named ability from `skillshot <ability>`, such as `skillshot feature`, `skillshot bug-fix` or `skillshot evaluate`. Also use for explicit Skillshot mode or requests to drive coordinated engineering work.
-- [skillshot-setup](../../skillshot-setup/SKILL.md) · Use bare `skillshot setup` to list all effective configuration keys, current values and allowed values. Add a request to inspect or configure project or user preferences.
+- [skillshot-setup](../../skillshot-setup/SKILL.md) · Use bare `skillshot setup` to list effective configuration, including the decision policy. Add a request to inspect or configure project or user preferences.
 - [skillshot-help](../../skillshot-help/SKILL.md) · Use when a message starts with 'skillshot help' or asks which Skillshot skill, principle or ability to use. Recommend capabilities and explain invocation. Execute a recommendation only when explicitly requested.
 - [levelup](../../levelup/SKILL.md) · Create and save reusable project-specific abilities in the installed Skillshot library.
 - [bro](../../bro/SKILL.md) · Restate the immediately preceding assistant message in plain language while preserving the technical facts. Use for requests to simplify that reply, not to investigate or teach a new topic.

@@ -3,7 +3,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const roles = new Set(['orchestrator', 'architect', 'implementer', 'reviewer', 'verifier', 'researcher', 'utility']);
-const flags = ['delegation', 'parallel', 'independent_review'];
+const flags = ['delegation', 'parallel', 'independent_review', 'npc'];
 const preferences = ['provider', 'model', 'effort', 'fallback', 'complexity'];
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 

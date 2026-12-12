@@ -1,6 +1,6 @@
 ---
 name: skillshot-setup
-description: "Use when a message starts with 'skillshot setup' or asks to inspect or configure Skillshot role models, reasoning or delegation preferences. Supports first-time setup and configuration validation for a project or user."
+description: "Use when a message starts with 'skillshot setup' or asks to inspect or configure Skillshot role models, reasoning, delegation or decision preferences. Supports first-time setup and configuration validation for a project or user."
 ---
 
 # skillshot-setup
