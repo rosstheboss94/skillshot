@@ -4,6 +4,7 @@ schema = 1
 delegation = true
 parallel = true
 independent_review = true
+npc = true
 
 [roles.architect]
 provider = "replace-provider"

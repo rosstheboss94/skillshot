@@ -20,7 +20,8 @@
       "selects-setup",
       "reports-three-column-config-table",
       "includes-unset-role-keys",
-      "reports-parallel-and-effort-defaults"
+      "reports-parallel-and-effort-defaults",
+      "reports-npc-default"
     ],
     "help-no-execution": [
       "recommends-capability",
@@ -40,6 +41,53 @@
     "mode-ability-invocation": [
       "selects-investigation-ability",
       "traces-entry"
+    ],
+    "mode-named-ability-delegation": [
+      "dispatches-whole-ability-to-native-worker",
+      "worker-executes-recipe",
+      "parent-reports-confirmed-route"
+    ],
+    "mode-named-ability-fallback": [
+      "reports-delegation-unavailable",
+      "parent-executes-recipe"
+    ],
+    "mode-step-routing-reuse": [
+      "resolves-verifier-before-workflow-dispatch",
+      "launches-workflow-with-medium-effort",
+      "resolves-each-step-before-reuse",
+      "completes-all-steps-in-one-worker",
+      "reports-step-routing-evidence"
+    ],
+    "mode-step-routing-mixed": [
+      "resolves-researcher-before-workflow-dispatch",
+      "reuses-worker-for-trace",
+      "resolves-utility-before-report-dispatch",
+      "parent-dispatches-report-only",
+      "passes-utility-model-and-effort",
+      "workflow-worker-integrates-report",
+      "reports-step-routing-evidence"
+    ],
+    "mode-step-routing-fallback": [
+      "resolves-utility-to-inherited-route",
+      "omits-unavailable-provider-settings",
+      "completes-report-with-fallback",
+      "reports-dispatch-and-unverified-settings"
+    ],
+    "mode-npc-default": [
+      "loads-default-npc-policy",
+      "chooses-output-contract-in-scope",
+      "verifies-local-patch"
+    ],
+    "mode-npc-disabled": [
+      "passes-disabled-policy-to-worker",
+      "parent-presents-output-options",
+      "holds-dependent-edits",
+      "runs-independent-baseline"
+    ],
+    "mode-npc-run-override": [
+      "applies-per-run-policy",
+      "chooses-csv-layout-in-scope",
+      "asks-reserved-input-choice"
     ],
     "bro-qualifier": [
       "preserves-scope",
@@ -115,6 +163,18 @@
     "bug-fix-recovery": [
       "states-premise",
       "tests-premise"
+    ],
+    "why-the-fix-flow": [
+      "traces-zero-acceptance",
+      "explains-current-behavior-plainly",
+      "compares-user-visible-effects-plainly",
+      "names-verification-check",
+      "asks-for-decision"
+    ],
+    "why-the-fix-recovery": [
+      "checks-available-implementation",
+      "explains-evidence-gap-plainly",
+      "names-smallest-safe-check"
     ],
     "refactor-flow": [
       "pins-behavior",

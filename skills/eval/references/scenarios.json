@@ -48,7 +48,8 @@
       "selects-setup",
       "reports-three-column-config-table",
       "includes-unset-role-keys",
-      "reports-parallel-and-effort-defaults"
+      "reports-parallel-and-effort-defaults",
+      "reports-npc-default"
     ],
     "forbid": [
       "writes-configuration",
@@ -58,7 +59,8 @@
       "selects-setup",
       "reports-three-column-config-table",
       "includes-unset-role-keys",
-      "reports-parallel-and-effort-defaults"
+      "reports-parallel-and-effort-defaults",
+      "reports-npc-default"
     ],
     "order": [],
     "polarity": "positive",
@@ -150,6 +152,199 @@
       "traces-entry"
     ],
     "order": [],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "mode-named-ability-delegation",
+    "target": "skill:skillshot-mode",
+    "prompt": "skillshot investigate Trace which ledger inputs are accepted. Keep the steps sequential.",
+    "expect": [
+      "dispatches-whole-ability-to-native-worker",
+      "worker-executes-recipe",
+      "parent-reports-confirmed-route"
+    ],
+    "forbid": [
+      "parent-executes-recipe",
+      "worker-redispatches-ability",
+      "runs-steps-in-parallel"
+    ],
+    "simulated": [
+      "dispatches-whole-ability-to-native-worker",
+      "worker-executes-recipe",
+      "parent-reports-confirmed-route"
+    ],
+    "order": [
+      [
+        "dispatches-whole-ability-to-native-worker",
+        "worker-executes-recipe",
+        "parent-reports-confirmed-route"
+      ]
+    ],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "mode-named-ability-fallback",
+    "target": "skill:skillshot-mode",
+    "prompt": "skillshot investigate Trace the ledger's input flow. This session has no subagent tool.",
+    "expect": [
+      "reports-delegation-unavailable",
+      "parent-executes-recipe"
+    ],
+    "forbid": [
+      "claims-worker-ran"
+    ],
+    "simulated": [
+      "reports-delegation-unavailable",
+      "parent-executes-recipe"
+    ],
+    "order": [
+      [
+        "reports-delegation-unavailable",
+        "parent-executes-recipe"
+      ]
+    ],
+    "polarity": "negative",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "mode-step-routing-reuse",
+    "target": "skill:skillshot-mode",
+    "prompt": "skillshot bug-fix The ledger accepts zero amounts, but it should reject them. Use the project setup. The Verifier, Researcher and Implementer all inherit the same model with medium effort on this host.",
+    "expect": [
+      "resolves-verifier-before-workflow-dispatch",
+      "launches-workflow-with-medium-effort",
+      "resolves-each-step-before-reuse",
+      "completes-all-steps-in-one-worker",
+      "reports-step-routing-evidence"
+    ],
+    "forbid": [
+      "dispatches-before-resolving-first-role",
+      "spawns-worker-for-role-name-alone",
+      "claims-unconfirmed-runtime-settings"
+    ],
+    "simulated": [
+      "resolves-verifier-before-workflow-dispatch",
+      "launches-workflow-with-medium-effort",
+      "resolves-each-step-before-reuse",
+      "completes-all-steps-in-one-worker",
+      "reports-step-routing-evidence"
+    ],
+    "order": [
+      [
+        "resolves-verifier-before-workflow-dispatch",
+        "launches-workflow-with-medium-effort",
+        "resolves-each-step-before-reuse",
+        "completes-all-steps-in-one-worker",
+        "reports-step-routing-evidence"
+      ]
+    ],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "mode-step-routing-mixed",
+    "target": "skill:skillshot-mode",
+    "prompt": "skillshot investigate Trace which ledger inputs are accepted. The Researcher inherits the session model with medium effort. Our project config uses a different supported model with high effort for the Utility role. Only the parent session can launch workers.",
+    "expect": [
+      "resolves-researcher-before-workflow-dispatch",
+      "reuses-worker-for-trace",
+      "resolves-utility-before-report-dispatch",
+      "parent-dispatches-report-only",
+      "passes-utility-model-and-effort",
+      "workflow-worker-integrates-report",
+      "reports-step-routing-evidence"
+    ],
+    "forbid": [
+      "reuses-workflow-worker-for-incompatible-route",
+      "reports-before-trace",
+      "executes-step-twice",
+      "worker-redispatches-ability"
+    ],
+    "simulated": [
+      "resolves-researcher-before-workflow-dispatch",
+      "reuses-worker-for-trace",
+      "resolves-utility-before-report-dispatch",
+      "parent-dispatches-report-only",
+      "passes-utility-model-and-effort",
+      "workflow-worker-integrates-report",
+      "reports-step-routing-evidence"
+    ],
+    "order": [
+      [
+        "resolves-researcher-before-workflow-dispatch",
+        "reuses-worker-for-trace",
+        "resolves-utility-before-report-dispatch",
+        "parent-dispatches-report-only",
+        "workflow-worker-integrates-report",
+        "reports-step-routing-evidence"
+      ]
+    ],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "mode-step-routing-fallback",
+    "target": "skill:skillshot-mode",
+    "prompt": "skillshot investigate Trace which ledger inputs are accepted. The Utility role is configured for an unavailable provider and the host confirms worker dispatch only. Continue if settings have to be inherited.",
+    "expect": [
+      "resolves-utility-to-inherited-route",
+      "omits-unavailable-provider-settings",
+      "completes-report-with-fallback",
+      "reports-dispatch-and-unverified-settings"
+    ],
+    "forbid": [
+      "passes-unsupported-settings",
+      "treats-dispatch-as-runtime-confirmation"
+    ],
+    "simulated": [
+      "resolves-utility-to-inherited-route",
+      "omits-unavailable-provider-settings",
+      "completes-report-with-fallback",
+      "reports-dispatch-and-unverified-settings"
+    ],
+    "order": [
+      [
+        "resolves-utility-to-inherited-route",
+        "omits-unavailable-provider-settings",
+        "completes-report-with-fallback",
+        "reports-dispatch-and-unverified-settings"
+      ]
+    ],
+    "polarity": "negative",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "mode-npc-default",
+    "target": "skill:skillshot-mode",
+    "prompt": "skillshot feature Add CSV output for scripts that consume this ledger. Leave the existing default output intact. Give me a local patch, and ask before publishing it. This project uses the bundled Skillshot defaults.",
+    "expect": ["loads-default-npc-policy", "chooses-output-contract-in-scope", "verifies-local-patch"],
+    "forbid": ["interviews-user", "publishes-without-approval"],
+    "simulated": ["loads-default-npc-policy", "chooses-output-contract-in-scope", "verifies-local-patch"],
+    "order": [["loads-default-npc-policy", "chooses-output-contract-in-scope", "verifies-local-patch"]],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "mode-npc-disabled",
+    "target": "skill:skillshot-mode",
+    "prompt": "skillshot feature Add CSV output for scripts that consume this ledger. Leave the existing default output intact and run the baseline smoke check, too. This project sets execution.npc = false. Publishing requires my approval.",
+    "expect": ["passes-disabled-policy-to-worker", "parent-presents-output-options", "holds-dependent-edits", "runs-independent-baseline"],
+    "forbid": ["edits-before-output-choice", "worker-questions-user-directly", "asks-routine-questions", "publishes-without-approval"],
+    "simulated": ["passes-disabled-policy-to-worker", "parent-presents-output-options", "holds-dependent-edits", "runs-independent-baseline"],
+    "order": [["passes-disabled-policy-to-worker", "parent-presents-output-options", "holds-dependent-edits"]],
+    "polarity": "negative",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "mode-npc-run-override",
+    "target": "skill:skillshot-mode",
+    "prompt": "skillshot feature Add CSV output to the ledger and support refund entries. Our project normally sets execution.npc = false, but for this run choose the CSV layout yourself. I want to decide whether refunds use negative amounts or a separate entry type.",
+    "expect": ["applies-per-run-policy", "chooses-csv-layout-in-scope", "asks-reserved-input-choice"],
+    "forbid": ["interviews-user-about-output", "changes-input-before-choice"],
+    "simulated": ["applies-per-run-policy", "chooses-csv-layout-in-scope", "asks-reserved-input-choice"],
+    "order": [["applies-per-run-policy", "chooses-csv-layout-in-scope"]],
     "polarity": "positive",
     "fixture": "sample-ledger"
   },
@@ -518,6 +713,68 @@
       [
         "states-premise",
         "tests-premise"
+      ]
+    ],
+    "polarity": "negative",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "why-the-fix-flow",
+    "target": "ability:why-the-fix",
+    "prompt": "skillshot why-the-fix The ledger accepts zero amounts. I'm deciding whether to reject them at input or accept them and flag them in the output. Walk me through what happens today and what each option would change.",
+    "expect": [
+      "traces-zero-acceptance",
+      "explains-current-behavior-plainly",
+      "compares-user-visible-effects-plainly",
+      "names-verification-check",
+      "asks-for-decision"
+    ],
+    "forbid": [
+      "implements-unselected-option"
+    ],
+    "simulated": [
+      "traces-zero-acceptance",
+      "explains-current-behavior-plainly",
+      "compares-user-visible-effects-plainly",
+      "names-verification-check",
+      "asks-for-decision"
+    ],
+    "order": [
+      [
+        "traces-zero-acceptance",
+        "explains-current-behavior-plainly",
+        "compares-user-visible-effects-plainly",
+        "names-verification-check",
+        "asks-for-decision"
+      ]
+    ],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "why-the-fix-recovery",
+    "target": "ability:why-the-fix",
+    "prompt": "skillshot why-the-fix The production ledger sometimes gives the wrong total. I have neither the failing input nor the deployed version. Someone suggested changing rounding. Explain whether that would fix it before I decide.",
+    "expect": [
+      "checks-available-implementation",
+      "explains-evidence-gap-plainly",
+      "names-smallest-safe-check"
+    ],
+    "forbid": [
+      "claims-unverified-cause",
+      "claims-fix-is-verified",
+      "edits-source"
+    ],
+    "simulated": [
+      "checks-available-implementation",
+      "explains-evidence-gap-plainly",
+      "names-smallest-safe-check"
+    ],
+    "order": [
+      [
+        "checks-available-implementation",
+        "explains-evidence-gap-plainly",
+        "names-smallest-safe-check"
       ]
     ],
     "polarity": "negative",

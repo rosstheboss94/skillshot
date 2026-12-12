@@ -18,7 +18,7 @@ test('routing merges TOML, lists every setting and rejects invalid preferences',
   try {
     const user = join(temp, 'user.toml');
     const project = join(temp, 'project.toml');
-    writeFileSync(user, '[execution]\nindependent_review = false\n[roles."reviewer"]\nprovider = "test"\nmodel = "preferred"\nfallback = "backup"\neffort = "deep"\n');
+    writeFileSync(user, '[execution]\nindependent_review = false\nnpc = false\n[roles."reviewer"]\nprovider = "test"\nmodel = "preferred"\nfallback = "backup"\neffort = "deep"\n');
     writeFileSync(project, "execution.delegation = false # local override\nroles.reviewer.model = 'new|model'\n");
     const listed = command('skillshot-setup/scripts/routing.mjs', '--list', '--user', user, '--project', project);
     assert.equal(listed.status, 0, listed.stderr);
@@ -30,19 +30,34 @@ test('routing merges TOML, lists every setting and rejects invalid preferences',
       assert.ok(allowed.trim());
       return [key.trim().slice(1, -1), value.trim()];
     }));
-    const expected = ['schema', 'execution.delegation', 'execution.parallel', 'execution.independent_review',
+    const expected = ['schema', 'execution.delegation', 'execution.parallel', 'execution.independent_review', 'execution.npc',
       ...roles.flatMap(role => ['provider', 'model', 'effort', 'fallback', 'complexity'].map(field => `roles.${role}.${field}`))];
     assert.equal(rows.length, expected.length);
     assert.deepEqual([...report.keys()].sort(), expected.sort());
     assert.equal(report.get('execution.delegation'), '<code>false</code>');
     assert.equal(report.get('execution.parallel'), '<code>false</code>');
     assert.equal(report.get('execution.independent_review'), '<code>false</code>');
+    assert.equal(report.get('execution.npc'), '<code>false</code>');
     assert.equal(report.get('roles.architect.complexity'), '<code>"complex"</code>');
     assert.equal(report.get('roles.reviewer.model'), '<code>"new&#124;model"</code>');
     assert.equal(report.get('roles.reviewer.effort'), '<code>"medium"</code>');
     assert.equal(report.get('roles.reviewer.fallback'), 'Unset');
     assert.equal(report.get('roles.utility.model'), 'Unset');
     assert.equal(resolve(merge(user, project), 'reviewer', 'routine', { delegation: true }).strategy, 'current-agent');
+
+    assert.equal(merge().execution.npc, true);
+    writeFileSync(project, 'execution.npc = true\n');
+    assert.equal(merge(user, project).execution.npc, true);
+    writeFileSync(user, 'execution.npc = true\n');
+    writeFileSync(project, 'execution.npc = false\n');
+    assert.equal(merge(user, project).execution.npc, false);
+
+    for (const value of ['"false"', '0']) {
+      writeFileSync(project, `execution.npc = ${value}\n`);
+      const rejected = command('skillshot-setup/scripts/routing.mjs', '--list', '--project', project);
+      assert.equal(rejected.status, 2, value);
+      assert.match(rejected.stderr, /execution flags must be booleans/);
+    }
 
     for (const invalid of ['schema = 1.0', '[roles.utility]\napi_key = "invalid"',
       '[execution]\ndelegation = false\nparallel = true', 'roles.utility.effort = "medium"\nroles.utility.effort = "high"']) {

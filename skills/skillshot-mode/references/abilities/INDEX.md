@@ -6,6 +6,7 @@ Type `skillshot` followed by an ability ID or its title and any task details. Fo
 
 - `feature` · [Feature development](feature.md). Add behavior against an agreed outcome.
 - `bug-fix` · [Bug fix](bug-fix.md). Restore expected behavior at its actual entry point.
+- `why-the-fix` · [Why the fix](why-the-fix.md). Explain current behavior and a proposed change in plain language when a bug or feature needs a decision.
 - `refactor` · [Refactoring](refactor.md). Reduce complexity while preserving observable behavior.
 - `investigate` · [Codebase investigation](investigate.md). Explain a bounded system or decision using verifiable evidence.
 - `integration` · [Integration](integration.md). Connect a capability through the established system and prove compatibility.

@@ -10,6 +10,7 @@ const executionValues = {
   delegation: '`true`, `false`',
   parallel: '`true`, `false`. `true` requires delegation.',
   independent_review: '`true`, `false`',
+  npc: '`true`, `false`',
 };
 const complexities = ['any', 'routine', 'complex'];
 const roleValues = {

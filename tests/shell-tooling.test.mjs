@@ -74,8 +74,8 @@ test('validator emits the static inventory and reports success', () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const report = JSON.parse(result.stdout);
   assert.equal(report.mode, 'static');
-  assert.deepEqual(report.counts, { skill: 17, principle: 24, ability: 8 });
-  assert.equal(report.scenarios, 61);
+  assert.deepEqual(report.counts, { skill: 17, principle: 24, ability: 9 });
+  assert.equal(report.scenarios, 71);
   assert.deepEqual(report.errors, []);
 });
 
