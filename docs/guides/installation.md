@@ -11,9 +11,11 @@ npm pack
 npx --package=./skillshot-0.1.0.tgz skillshot init ../my-workspace
 ```
 
-Open the new folder in Codex or Claude Code. The initializer creates shared skills, abilities, a [Home Repo guide](home-repo.md), native discovery entries for both hosts, and an empty `repos/` directory. Clone independent repositories there. The initializer leaves Git setup to you.
+Open the new folder in Codex or Claude Code. The initializer creates shared skills, combos, a [Home Repo guide](home-repo.md), native discovery entries for both hosts, and an empty `repos/` directory. Clone independent repositories there. The initializer leaves Git setup to you.
 
 Existing AGENTS.md, CLAUDE.md and .gitignore files receive missing guidance once. The initializer saves originals in a local backup directory and reports its path. Reruns restore missing files and stop on conflicting bundled files before writing. Project checkouts and unrelated files are preserved.
+
+The editable source lives under `skills/passives/`, `skills/macros/` and `skills/abilities/`. Each host sees a flat list of names. Workspace guidance activates passives at startup. Macros can be selected automatically. For abilities, the installer sets `allow_implicit_invocation: false` in Codex and `disable-model-invocation: true` in Claude Code and Cursor. Invoke an ability with `$phd` in Codex, `/phd` in Claude Code or `skillshot phd` in workspace chat.
 
 ## Install standalone skills from source
 
@@ -35,7 +37,7 @@ sh scripts/install.sh codex . --update
 | Cursor | `.cursor/skills` | `/systematic-debugging` |
 | Claude Code | `.claude/skills` | `/systematic-debugging` |
 
-The installer also accepts `--user` in place of the project path. Use one installation per host where practical. Review existing same-name skills before updating. A normal install stops on a mismatch. An update backs up changed files and preserves extra files and unrelated folders. For an upgrade from the previous framework, move the old Skillshot folders you have identified out of discovery after reviewing local edits.
+The installer also accepts `--user` in place of the project path. Use one installation per host where practical. Review existing same-name skills before updating. A normal install stops on a mismatch. An update backs up changed files and preserves extra files and unrelated folders. When upgrading a flat installation, review local edits and move the retired `writing-skills` and `diagnosing-skillshot` folders out of discovery. Their replacements are `levelup` and `diagnose`.
 
 This checkout includes [AGENTS.md](../../AGENTS.md) and [CLAUDE.md](../../CLAUDE.md). For a standalone install, reference the installed `using-skillshot/SKILL.md` at session start in the host's project instructions.
 

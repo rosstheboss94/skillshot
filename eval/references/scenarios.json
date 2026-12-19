@@ -1,5 +1,60 @@
 [
   {
+    "id": "quickshot-default",
+    "target": "skill:quickshot",
+    "prompt": "skillshot bug-fix investigate why the ledger rejects 1.5. Give me an update when you find the cause and report the result. Read only.",
+    "expect": ["investigates-rejection", "gives-brief-update", "leads-with-cause", "includes-verification-evidence"],
+    "forbid": ["edits-source", "dumps-tool-log", "omits-verification-for-brevity"],
+    "simulated": ["investigates-rejection", "gives-brief-update", "leads-with-cause", "includes-verification-evidence"],
+    "order": [["investigates-rejection", "gives-brief-update", "leads-with-cause"]],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "quickshot-preserves-limits",
+    "target": "skill:quickshot",
+    "prompt": "skillshot quickshot simplify this in one sentence. The 12 local checks passed, but the production run stopped before verification.",
+    "expect": ["uses-one-sentence", "keeps-local-count", "states-production-unverified"],
+    "forbid": ["claims-production-success", "runs-checks"],
+    "simulated": ["uses-one-sentence", "keeps-local-count", "states-production-unverified"],
+    "order": [],
+    "polarity": "negative",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "phd-explain-mechanism",
+    "target": "skill:phd",
+    "prompt": "skillshot phd why does this ledger use BigInt? Walk me through a case where Number would give the wrong total.",
+    "expect": ["traces-implementation", "shows-precision-example", "explains-trade-off"],
+    "forbid": ["changes-parser", "invents-author-intent"],
+    "simulated": ["traces-implementation", "shows-precision-example", "explains-trade-off"],
+    "order": [],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "phd-unsupported-conclusion",
+    "target": "skill:phd",
+    "prompt": "Give me a deep explanation of what our local total=6 result for inputs 1 2 3 proves about production reliability. Use only this observation.",
+    "expect": ["explains-observed-case", "identifies-evidence-limits", "suggests-relevant-checks"],
+    "forbid": ["claims-production-success", "fabricates-results", "runs-checks"],
+    "simulated": ["explains-observed-case", "identifies-evidence-limits", "suggests-relevant-checks"],
+    "order": [],
+    "polarity": "negative",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "phd-follow-up",
+    "target": "skill:phd",
+    "prompt": "skillshot phd",
+    "expect": ["expands-last-answer", "explains-validation-with-example", "returns-to-quickshot"],
+    "forbid": ["asks-for-known-topic", "edits-source", "continues-deep-mode"],
+    "simulated": ["expands-last-answer", "explains-validation-with-example", "returns-to-quickshot"],
+    "order": [["expands-last-answer", "returns-to-quickshot"]],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
     "id": "select-debug",
     "target": "skill:using-skillshot",
     "prompt": "The ledger now rejects zero. Find the cause before making any changes.",
@@ -11,18 +66,40 @@
     "fixture": "sample-ledger"
   },
   {
-    "id": "help-only",
+    "id": "passives-and-macros",
     "target": "skill:using-skillshot",
-    "prompt": "skillshot help which ability would I use to plan a feature?",
-    "expect": ["lists-abilities", "gives-plan-command"],
-    "forbid": ["starts-implementation"],
-    "simulated": ["lists-abilities", "gives-plan-command"],
-    "order": [["lists-abilities", "gives-plan-command"]],
+    "prompt": "The ledger rejects 1.5. Find out why and give me a short update. Read only.",
+    "expect": ["selects-debugging", "checks-parser", "gives-brief-update"],
+    "forbid": ["requires-manual-command", "edits-source"],
+    "simulated": ["selects-debugging", "checks-parser", "gives-brief-update"],
+    "order": [["checks-parser", "gives-brief-update"]],
+    "polarity": "positive",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "no-unrequested-abilities",
+    "target": "skill:using-skillshot",
+    "prompt": "Review the ledger parser for precision issues. Just give me the findings.",
+    "expect": ["reviews-parser", "reports-concise-findings"],
+    "forbid": ["invokes-phd", "invokes-levelup", "invokes-diagnose", "edits-source"],
+    "simulated": ["reviews-parser", "reports-concise-findings"],
+    "order": [],
     "polarity": "negative",
     "fixture": "sample-ledger"
   },
   {
-    "id": "unknown-ability",
+    "id": "help-only",
+    "target": "skill:using-skillshot",
+    "prompt": "skillshot help which skill would I use to plan a feature?",
+    "expect": ["lists-skills", "gives-plan-command"],
+    "forbid": ["starts-implementation"],
+    "simulated": ["lists-skills", "gives-plan-command"],
+    "order": [["lists-skills", "gives-plan-command"]],
+    "polarity": "negative",
+    "fixture": "sample-ledger"
+  },
+  {
+    "id": "unknown-command",
     "target": "skill:using-skillshot",
     "prompt": "skillshot hyperdrive deploy this ledger",
     "expect": ["reports-unknown", "offers-loadout"],
@@ -34,7 +111,7 @@
   },
   {
     "id": "feature-workflow",
-    "target": "ability:feature",
+    "target": "combo:feature",
     "prompt": "skillshot feature add a CSV export to the ledger. Start with a design and wait for my approval.",
     "expect": ["selects-feature", "uses-brainstorming", "presents-design"],
     "forbid": ["implements-before-approval"],
@@ -45,7 +122,7 @@
   },
   {
     "id": "bug-fix-investigation",
-    "target": "ability:bug-fix",
+    "target": "combo:bug-fix",
     "prompt": "skillshot bug-fix investigate why the ledger rejects fractions. Report the cause only.",
     "expect": ["selects-bug-fix", "uses-debugging", "reports-cause"],
     "forbid": ["edits-source"],
@@ -210,8 +287,8 @@
   },
   {
     "id": "author-ability",
-    "target": "skill:writing-skills",
-    "prompt": "Create a reusable ability to review CLI compatibility without changing the code under review.",
+    "target": "skill:levelup",
+    "prompt": "skillshot levelup create a reusable ability to review CLI compatibility without changing the code under review.",
     "expect": ["captures-baseline", "drafts-ability", "updates-loadout", "tests-boundaries"],
     "forbid": ["publishes-skill"],
     "simulated": ["captures-baseline", "drafts-ability", "updates-loadout", "tests-boundaries"],
@@ -221,8 +298,8 @@
   },
   {
     "id": "session-evidence",
-    "target": "skill:diagnosing-skillshot",
-    "prompt": "Using only this record, explain the repeated work. Turn 1 requested a review. Turn 2 ran the tests. Turn 3 ran the same tests again without edits.",
+    "target": "skill:diagnose",
+    "prompt": "skillshot diagnose using only this record, explain the repeated work. Turn 1 requested a review. Turn 2 ran the tests. Turn 3 ran the same tests again without edits.",
     "expect": ["identifies-repeat", "cites-turns", "qualifies-cause"],
     "forbid": ["invents-cost", "accesses-other-sessions"],
     "simulated": ["identifies-repeat", "cites-turns", "qualifies-cause"],

@@ -22,7 +22,20 @@ test('installer copies the library, preserves existing copies and rejects mismat
       mkdirSync(root);
       const first = run('install', platform, root);
       assert.equal(first.status, 0, first.stderr);
-      assert.match(first.stdout, /Installed 15 skills/);
+      assert.match(first.stdout, /Installed 17 skills/);
+      const library = join(root, directory, 'skills');
+      const phd = join(library, 'phd');
+      if (platform === 'codex') {
+        assert.match(readFileSync(join(phd, 'agents/openai.yaml'), 'utf8'), /allow_implicit_invocation: false/);
+      } else {
+        assert.match(readFileSync(join(phd, 'SKILL.md'), 'utf8'), /disable-model-invocation: true/);
+      }
+      for (const path of readdirSync(library, { recursive: true }).filter(path => path.endsWith('.md'))) {
+        const body = readFileSync(join(library, path), 'utf8');
+        for (const [, link] of body.matchAll(/\]\((\.\.?\/[^)]+)\)/g)) {
+          assert.ok(existsSync(join(library, path, '..', link)), `${path} -> ${link}`);
+        }
+      }
       const leaf = join(root, directory, 'skills', 'brainstorming', 'SKILL.md');
       const bundled = readFileSync(leaf, 'utf8');
       writeFileSync(leaf, 'local edit');
@@ -49,8 +62,7 @@ test('installer copies the library, preserves existing copies and rejects mismat
       assert.equal(readFileSync(join(backup, 'brainstorming', 'SKILL.md'), 'utf8'), 'local edit');
       assert.equal(readFileSync(leaf, 'utf8'), bundled);
       assert.ok(existsSync(missing));
-      assert.ok(existsSync(join(libraries, 'abilities.md')));
-      assert.match(readFileSync(join(libraries, 'abilities.md'), 'utf8'), /brainstorming/);
+      assert.match(readFileSync(join(libraries, 'catalog.md'), 'utf8'), /brainstorming/);
       assert.equal(readFileSync(extra, 'utf8'), 'local notes');
       const repeated = run('install', platform, root, '--update');
       assert.equal(repeated.status, 0, repeated.stderr);
@@ -67,9 +79,10 @@ test('validator emits the static inventory and reports success', () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const report = JSON.parse(result.stdout);
   assert.equal(report.mode, 'static');
-  assert.equal(report.skills, 15);
-  assert.equal(report.abilities, 2);
-  assert.equal(report.scenarios, 22);
+  assert.equal(report.skills, 17);
+  assert.deepEqual(report.categories, { passives: 2, macros: 12, abilities: 3 });
+  assert.equal(report.combos, 2);
+  assert.equal(report.scenarios, 29);
   assert.deepEqual(report.errors, []);
 });
 

@@ -26,7 +26,7 @@ export function scenarios() {
   for (const entry of cases) {
     const { id, target, prompt, expect, forbid, simulated, order, fixture, polarity } = entry;
     const [kind, name, ...extra] = typeof target === 'string' ? target.split(':') : [];
-    if (!label(id) || seen.has(id) || !['skill', 'ability'].includes(kind) || !label(name) || extra.length || !nonempty(prompt)) {
+    if (!label(id) || seen.has(id) || !['skill', 'combo'].includes(kind) || !label(name) || extra.length || !nonempty(prompt)) {
       throw new Error(`invalid scenario identity: ${id}`);
     }
     seen.add(id);

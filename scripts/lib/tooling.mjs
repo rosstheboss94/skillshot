@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import {
-  existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync,
+  lstatSync, mkdirSync, mkdtempSync,
   realpathSync, renameSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -9,6 +9,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { applyUpdate, findEntry, manifest, updateFile } from './files.mjs';
 import { validate } from './validate.mjs';
+import { discoverSkills, standaloneFiles } from './skills.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = join(root, 'skills');
@@ -23,10 +24,6 @@ const usage = {
   'verify-codex': 'verify-codex',
 };
 
-function skillNames() {
-  return readdirSync(source).filter(name => existsSync(join(source, name, 'SKILL.md'))).sort();
-}
-
 function install(platform, scopeRoot, update = false) {
   const scope = realpathSync(scopeRoot);
   if (!lstatSync(scope).isDirectory()) throw new Error(`Expected a scope directory: ${scope}`);
@@ -37,16 +34,15 @@ function install(platform, scopeRoot, update = false) {
     if (entry && !entry.isDirectory()) throw new Error(`Expected an unlinked directory: ${directory}`);
   }
 
-  const names = skillNames();
-  if (!names.length) throw new Error('The skill library is empty');
+  const skills = discoverSkills(source);
+  if (!skills.size) throw new Error('The skill library is empty');
   const pending = new Map();
   const changes = new Map();
   const updated = new Set();
-  for (const name of names) {
+  for (const [name, category] of skills) {
     const target = join(destination, name);
     const entry = findEntry(target);
-    const input = join(source, name);
-    const files = manifest(input);
+    const files = standaloneFiles(source, category, name, platform);
     if (entry && !entry.isDirectory()) throw new Error(`Expected an unlinked skill directory: ${target}`);
     if (update) {
       for (const [path, after] of files) {
@@ -160,7 +156,7 @@ async function verifyCodex() {
       loader_errors: errors.length,
     };
     console.log(JSON.stringify(report, null, 2));
-    const expected = skillNames();
+    const expected = [...discoverSkills(source).keys()];
     return Number(errors.length > 0 || discovered.size !== expected.length ||
       expected.some(name => !discovered.get(name)));
   } finally {
@@ -191,7 +187,7 @@ async function main([command, ...args]) {
     }
   }
   if (command === 'validate' && !args.length) {
-    const report = validate(root, skillNames());
+    const report = validate(root, discoverSkills(source));
     console.log(JSON.stringify(report, null, 2));
     return Number(report.errors.length > 0);
   }

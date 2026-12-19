@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyUpdate, findEntry, manifest, updateFile } from '../scripts/lib/files.mjs';
+import { discoverSkills, hostFiles } from '../scripts/lib/skills.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const usage = 'Usage: npx skillshot init <workspace>';
@@ -11,21 +12,23 @@ function workspaceFiles() {
   const files = new Map();
   files.set('docs/guides/home-repo.md', readFileSync(join(root, 'docs/guides/home-repo.md')));
   files.set('docs/skillshot-NOTICE', readFileSync(join(root, 'NOTICE')));
-  for (const name of readdirSync(join(root, 'abilities'))) {
-    if (name.endsWith('.md')) files.set(join('abilities', name), readFileSync(join(root, 'abilities', name)));
+  for (const name of readdirSync(join(root, 'combos'))) {
+    if (name.endsWith('.md')) files.set(join('combos', name), readFileSync(join(root, 'combos', name)));
   }
 
-  for (const name of readdirSync(join(root, 'skills'))) {
-    const directory = join(root, 'skills', name);
-    if (!existsSync(join(directory, 'SKILL.md'))) continue;
-    const contents = manifest(directory);
-    for (const [path, data] of contents) files.set(join('skills', name, path), data);
+  for (const [name, category] of discoverSkills(join(root, 'skills'))) {
+    const directory = `skills/${category}/${name}`;
+    const contents = manifest(join(root, directory));
+    for (const [path, data] of contents) files.set(join(directory, path), data);
 
     // Keep the editable instructions in one place and expose the same trigger to both hosts.
     const header = contents.get('SKILL.md').toString().match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/);
     if (!header) throw new Error(`Invalid skill metadata: ${name}`);
-    const entry = Buffer.from(`${header[0]}\nRead and follow [${name}](../../../skills/${name}/SKILL.md) from this workspace.\n`);
-    for (const host of ['.agents', '.claude']) files.set(join(host, 'skills', name, 'SKILL.md'), entry);
+    const entry = Buffer.from(`${header[0]}\nRead and follow [${name}](../../../${directory}/SKILL.md) from this workspace.\n`);
+    for (const [platform, host] of [['codex', '.agents'], ['claude', '.claude']]) {
+      const native = hostFiles(platform, category, new Map([['SKILL.md', entry]]));
+      for (const [path, data] of native) files.set(join(host, 'skills', name, path), data);
+    }
   }
   return files;
 }

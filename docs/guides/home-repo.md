@@ -1,6 +1,6 @@
 # Work from one Home Repo
 
-Start Codex or Claude Code in the workspace root. The root AGENTS.md holds shared instructions. CLAUDE.md imports those instructions and can also hold Claude-specific guidance. Shared skills live in `skills/`. Workflows in `abilities/` combine them. All projects use this one installation.
+Start Codex or Claude Code in the workspace root. The root AGENTS.md holds shared instructions. CLAUDE.md imports those instructions and can also hold Claude-specific guidance. Shared skills live in `skills/`. Workflows in `combos/` combine them. All projects use this one installation.
 
 ## Add a project
 

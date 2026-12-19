@@ -1,6 +1,6 @@
 Skillshot adapts the skill workflows of Superpowers by Jesse Vincent.
 Source https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills
-See skills/using-skillshot/references/SUPERPOWERS-LICENSE.txt for the MIT notice.
+See skills/passives/using-skillshot/references/SUPERPOWERS-LICENSE.txt for the MIT notice.
 
 Home Repo design inspired by Matt Pocock's The Home Repo Pattern.
 https://www.aihero.dev/the-home-repo-pattern

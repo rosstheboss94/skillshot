@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { scenarios } from '../../skills/eval/scripts/evaluate.mjs';
+import { scenarios } from '../../eval/scripts/evaluate.mjs';
+import { categories } from './skills.mjs';
 
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -18,75 +19,86 @@ function inside(path, parent) {
   return !isAbsolute(local) && local !== '..' && !local.startsWith('..' + sep);
 }
 
-function checkLinks(root, skills, names, errors) {
+function checkLinks(root, skills, discovered, errors) {
+  function packaged(path) {
+    const [category, name] = relative(skills, path).split(sep);
+    return discovered.get(name) === category;
+  }
   const sources = ['README.md', 'AGENTS.md', 'CLAUDE.md'].map(name => join(root, name));
-  sources.push(...markdown(join(root, 'docs')), ...markdown(skills), ...markdown(join(root, 'abilities')));
+  for (const folder of ['docs', 'skills', 'eval', 'combos']) sources.push(...markdown(join(root, folder)));
   for (const path of sources) {
-    const packaged = inside(path, skills) && names.has(relative(skills, path).split(sep)[0]);
     for (const [, link] of read(path).matchAll(/\[[^\]\n]+\]\(([^)\s]+)\)/g)) {
       if (/^(?:https?:|mailto:|#)/.test(link)) continue;
       const target = resolve(dirname(path), link.split('#')[0]);
       const actual = existsSync(target) && realpathSync(target);
       if (!actual || !inside(actual, root) ||
-          (packaged && !names.has(relative(skills, actual).split(sep)[0]))) {
+          (packaged(path) && !packaged(actual))) {
         errors.push(relative(root, path) + ': unresolved or unpackaged link ' + link);
       }
     }
   }
 }
 
-function checkLoadout(skills, names, errors) {
-  const catalog = read(join(skills, 'using-skillshot/references/abilities.md'));
+function checkLoadout(skills, discovered, errors) {
+  const catalog = read(join(skills, 'passives/using-skillshot/references/catalog.md'));
   const commands = new Set(['help']);
   const entries = new Set();
-  for (const line of catalog.split('\n').filter(line => line.startsWith('| `'))) {
-    const match = /^\| `([^`]+)` \| \[([^\]]+)\]\(\.\.\/\.\.\/([^/]+)\/SKILL\.md\) \| .+ \|$/.exec(line);
+  let section;
+  for (const line of catalog.split('\n')) {
+    if (line.startsWith('## ')) section = line.slice(3).toLowerCase();
+    if (!line.startsWith('| `')) continue;
+    const match = /^\| `([^`]+)` \| \[([^\]]+)\]\(\.\.\/\.\.\/\.\.\/([^/]+)\/([^/]+)\/SKILL\.md\) \| .+ \|$/.exec(line);
     if (!match) {
-      errors.push('Invalid ability row: ' + line);
+      errors.push('Invalid catalog row: ' + line);
       continue;
     }
-    const [, command, name, path] = match;
-    if (!identifier.test(command) || commands.has(command) || (names.has(command) && command !== name)) {
+    const [, command, name, category, path] = match;
+    if (!identifier.test(command) || commands.has(command) || (discovered.has(command) && command !== name)) {
       errors.push('Invalid or ambiguous command: ' + command);
     }
-    if (name !== path || !names.has(name) || entries.has(name)) errors.push('Invalid skill: ' + name);
+    if (category !== section || discovered.get(name) !== category || name !== path || entries.has(name)) {
+      errors.push('Invalid skill or category: ' + name);
+    }
     commands.add(command);
     entries.add(name);
   }
-  for (const name of names) {
+  for (const name of discovered.keys()) {
     if (!entries.has(name)) errors.push('Missing from loadout: ' + name);
   }
   return commands;
 }
 
-function checkAbilities(directory, names, commands, errors) {
+function checkCombos(directory, names, commands, errors) {
   const index = read(join(directory, 'INDEX.md'));
-  const abilities = new Set();
+  const combos = new Set();
   for (const path of markdown(directory)) {
     const name = relative(directory, path).slice(0, -3);
     if (name === 'INDEX') continue;
     if (!identifier.test(name) || names.has(name) || commands.has(name)) {
-      errors.push('Invalid or ambiguous ability: ' + name);
+      errors.push('Invalid or ambiguous combo: ' + name);
     }
-    if (!index.includes(`[${name}](${name}.md)`)) errors.push('Missing from ability index: ' + name);
-    const links = read(path).matchAll(/\(\.\.\/skills\/([^/]+)\/SKILL\.md\)/g);
+    if (!index.includes(`[${name}](${name}.md)`)) errors.push('Missing from combo index: ' + name);
+    const links = read(path).matchAll(/\(\.\.\/skills\/[^/]+\/([^/]+)\/SKILL\.md\)/g);
     const used = new Set(Array.from(links, match => match[1]));
     if (used.size < 2 || [...used].some(id => !names.has(id))) {
-      errors.push('Ability must combine registered skills: ' + name);
+      errors.push('Combo must combine registered skills: ' + name);
     }
-    abilities.add(name);
+    combos.add(name);
   }
-  return abilities;
+  return combos;
 }
 
 export function validate(checkout, discovered) {
   const root = realpathSync(checkout);
   const skills = join(root, 'skills');
-  const names = new Set(discovered);
+  const names = new Set(discovered.keys());
+  const counts = Object.fromEntries(categories.map(category => [category, 0]));
   const errors = [];
   const descriptions = new Set();
   for (const name of names) {
-    const source = read(join(skills, name, 'SKILL.md'));
+    const category = discovered.get(name);
+    counts[category]++;
+    const source = read(join(skills, category, name, 'SKILL.md'));
     const header = /^---\nname: (.+)\ndescription: (.+)\n---\n/.exec(source);
     try {
       const description = header && JSON.parse(header[2]);
@@ -103,17 +115,17 @@ export function validate(checkout, discovered) {
   }
 
   let count = 0;
-  let abilities = new Set();
+  let combos = new Set();
   try {
-    const commands = checkLoadout(skills, names, errors);
-    abilities = checkAbilities(join(root, 'abilities'), names, commands, errors);
-    checkLinks(root, skills, names, errors);
+    const commands = checkLoadout(skills, discovered, errors);
+    combos = checkCombos(join(root, 'combos'), names, commands, errors);
+    checkLinks(root, skills, discovered, errors);
     const cases = scenarios();
     count = cases.length;
     const targets = new Set(cases.map(entry => entry.target));
     const expected = new Set([
       ...Array.from(names, name => 'skill:' + name),
-      ...Array.from(abilities, name => 'ability:' + name),
+      ...Array.from(combos, name => 'combo:' + name),
     ]);
     for (const target of expected) {
       if (!targets.has(target)) errors.push('Missing scenarios for ' + target);
@@ -124,5 +136,5 @@ export function validate(checkout, discovered) {
   } catch (error) {
     errors.push(error.message);
   }
-  return { mode: 'static', skills: names.size, abilities: abilities.size, scenarios: count, errors };
+  return { mode: 'static', skills: names.size, categories: counts, combos: combos.size, scenarios: count, errors };
 }

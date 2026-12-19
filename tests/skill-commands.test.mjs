@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { compare, run, scenarios, score } from '../skills/eval/scripts/evaluate.mjs';
+import { compare, run, scenarios, score } from '../eval/scripts/evaluate.mjs';
 
 function command(relative, ...args) {
-  const path = fileURLToPath(new URL(`../skills/${relative}`, import.meta.url));
+  const path = fileURLToPath(new URL(`../${relative}`, import.meta.url));
   return spawnSync(process.execPath, [path, ...args], { encoding: 'utf8' });
 }
 
@@ -21,7 +21,7 @@ test('evaluation preserves trace order, mode and comparison semantics', () => {
   const cases = scenarios();
   const healthy = run('simulated', cases, undefined, 'healthy');
   const traces = Object.fromEntries(cases.map(entry => [entry.id, entry.simulated]));
-  traces['help-only'] = ['lists-abilities', 'starts-implementation'];
+  traces['help-only'] = ['lists-skills', 'starts-implementation'];
   const defective = run('simulated', cases, { mode: 'simulated', traces }, 'defective');
   assert.deepEqual(new Set(compare(healthy, defective).regressions.map(row => row.id)),
     new Set(['help-only']));
