@@ -7,7 +7,7 @@ export const references = fileURLToPath(new URL('../references/', import.meta.ur
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const matchFields = ['platform', 'model', 'effort', 'fixture', 'trial'];
 const rubricFields = ['selection', 'engineering', 'verification', 'context'];
-const kinds = ['skill', 'ability', 'principle'];
+
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 const label = value => typeof value === 'string' && identifier.test(value);
@@ -26,7 +26,7 @@ export function scenarios() {
   for (const entry of cases) {
     const { id, target, prompt, expect, forbid, simulated, order, fixture, polarity } = entry;
     const [kind, name, ...extra] = typeof target === 'string' ? target.split(':') : [];
-    if (!label(id) || seen.has(id) || !kinds.includes(kind) || !label(name) || extra.length || !nonempty(prompt)) {
+    if (!label(id) || seen.has(id) || !['skill', 'ability'].includes(kind) || !label(name) || extra.length || !nonempty(prompt)) {
       throw new Error(`invalid scenario identity: ${id}`);
     }
     seen.add(id);

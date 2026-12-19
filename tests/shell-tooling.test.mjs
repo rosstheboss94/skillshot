@@ -22,24 +22,17 @@ test('installer copies the library, preserves existing copies and rejects mismat
       mkdirSync(root);
       const first = run('install', platform, root);
       assert.equal(first.status, 0, first.stderr);
-      assert.match(first.stdout, /Installed 17 skills/);
-      const custom = join(root, directory, 'skills', 'skillshot-mode', 'references',
-        'abilities', 'custom', 'sample-project');
-      mkdirSync(custom, { recursive: true });
-      const draft = join(custom, 'my-ability.md');
-      writeFileSync(draft, 'local ability');
-      assert.match(run('install', platform, root).stdout, /already installed/);
-      assert.equal(readFileSync(draft, 'utf8'), 'local ability');
-      const leaf = join(root, directory, 'skills', 'bro', 'SKILL.md');
+      assert.match(first.stdout, /Installed 15 skills/);
+      const leaf = join(root, directory, 'skills', 'brainstorming', 'SKILL.md');
       const bundled = readFileSync(leaf, 'utf8');
       writeFileSync(leaf, 'local edit');
       const collision = run('install', platform, root);
       assert.equal(collision.status, 2);
       assert.equal(readFileSync(leaf, 'utf8'), 'local edit');
 
-      const extra = join(root, directory, 'skills', 'bro', 'notes.md');
+      const extra = join(root, directory, 'skills', 'brainstorming', 'notes.md');
       writeFileSync(extra, 'local notes');
-      const missing = join(root, directory, 'skills', 'how', 'SKILL.md');
+      const missing = join(root, directory, 'skills', 'writing-plans', 'SKILL.md');
       rmSync(missing);
       mkdirSync(missing);
       const blocked = run('install', platform, root, '--update');
@@ -47,17 +40,17 @@ test('installer copies the library, preserves existing copies and rejects mismat
       assert.match(blocked.stderr, /Expected an unlinked file/);
       assert.equal(readFileSync(leaf, 'utf8'), 'local edit');
       rmdirSync(missing);
-      const libraries = join(root, directory, 'skills', 'skillshot-setup', 'scripts', 'lib');
+      const libraries = join(root, directory, 'skills', 'using-skillshot', 'references');
       renameSync(libraries, join(root, 'old-libraries'));
       const updated = run('install', platform, root, '--update');
       assert.equal(updated.status, 0, updated.stderr);
       assert.match(updated.stdout, /Updated 3 skills/);
       const backup = updated.stdout.match(/Backed up replaced files to (.+)/)[1];
-      assert.equal(readFileSync(join(backup, 'bro', 'SKILL.md'), 'utf8'), 'local edit');
+      assert.equal(readFileSync(join(backup, 'brainstorming', 'SKILL.md'), 'utf8'), 'local edit');
       assert.equal(readFileSync(leaf, 'utf8'), bundled);
       assert.ok(existsSync(missing));
-      assert.ok(existsSync(join(libraries, 'smol-toml', 'index.cjs')));
-      assert.equal(readFileSync(draft, 'utf8'), 'local ability');
+      assert.ok(existsSync(join(libraries, 'abilities.md')));
+      assert.match(readFileSync(join(libraries, 'abilities.md'), 'utf8'), /brainstorming/);
       assert.equal(readFileSync(extra, 'utf8'), 'local notes');
       const repeated = run('install', platform, root, '--update');
       assert.equal(repeated.status, 0, repeated.stderr);
@@ -74,8 +67,9 @@ test('validator emits the static inventory and reports success', () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const report = JSON.parse(result.stdout);
   assert.equal(report.mode, 'static');
-  assert.deepEqual(report.counts, { skill: 17, principle: 24, ability: 9 });
-  assert.equal(report.scenarios, 71);
+  assert.equal(report.skills, 15);
+  assert.equal(report.abilities, 2);
+  assert.equal(report.scenarios, 22);
   assert.deepEqual(report.errors, []);
 });
 
@@ -85,8 +79,8 @@ test('update restores an earlier overwrite after a later write fails', () => {
     const initial = run('install', 'codex', root);
     assert.equal(initial.status, 0, initial.stderr);
     const destination = join(root, '.agents', 'skills');
-    const changed = join(destination, 'bro', 'SKILL.md');
-    const missing = join(destination, 'how', 'SKILL.md');
+    const changed = join(destination, 'brainstorming', 'SKILL.md');
+    const missing = join(destination, 'writing-plans', 'SKILL.md');
     const bundled = readFileSync(changed, 'utf8');
     writeFileSync(changed, 'older content');
     rmSync(missing);
@@ -128,7 +122,7 @@ test('user scope installs in the home directory independently of the working dir
         cwd: project, env, encoding: 'utf8',
       });
       assert.equal(result.status, 0, result.stderr);
-      assert.ok(existsSync(join(home, directory, 'skills', 'bro', 'SKILL.md')));
+      assert.ok(existsSync(join(home, directory, 'skills', 'brainstorming', 'SKILL.md')));
       assert.ok(!existsSync(join(project, directory)));
       const update = spawnSync(process.execPath, [cli, 'install', platform, '--user', '--update'], {
         cwd: project, env, encoding: 'utf8',

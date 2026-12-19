@@ -1,12 +1,13 @@
 import { execFileSync, spawn } from 'node:child_process';
 import {
-  existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
-  realpathSync, renameSync, rmSync, rmdirSync, unlinkSync, writeFileSync,
+  existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync,
+  realpathSync, renameSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { applyUpdate, findEntry, manifest, updateFile } from './files.mjs';
 import { validate } from './validate.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -22,112 +23,8 @@ const usage = {
   'verify-codex': 'verify-codex',
 };
 
-function findEntry(path) {
-  try {
-    return lstatSync(path);
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-    return undefined;
-  }
-}
-
 function skillNames() {
   return readdirSync(source).filter(name => existsSync(join(source, name, 'SKILL.md'))).sort();
-}
-
-function manifest(base, path = base, files = new Map()) {
-  if (basename(base) === 'skillshot-mode' && path === join(base, 'references', 'abilities', 'custom')) {
-    return files;
-  }
-  const entry = lstatSync(path);
-  if (entry.isSymbolicLink()) throw new Error(`Linked package entry: ${path}`);
-  if (entry.isDirectory()) {
-    for (const name of readdirSync(path)) {
-      if (name !== '__pycache__' && !name.endsWith('.pyc')) manifest(base, join(path, name), files);
-    }
-  } else if (entry.isFile()) {
-    files.set(relative(base, path), readFileSync(path));
-  } else {
-    throw new Error(`Unsupported package entry: ${path}`);
-  }
-  return files;
-}
-
-function updateFile(path, destination) {
-  for (let directory = dirname(path); directory !== destination; directory = dirname(directory)) {
-    const entry = findEntry(directory);
-    if (entry && !entry.isDirectory()) throw new Error(`Expected an unlinked directory: ${directory}`);
-  }
-  const entry = findEntry(path);
-  if (entry && !entry.isFile()) throw new Error(`Expected an unlinked file: ${path}`);
-  return entry ? readFileSync(path) : undefined;
-}
-
-function applyUpdate(destination, changes) {
-  const parent = dirname(destination);
-  mkdirSync(destination, { recursive: true });
-  const staging = mkdtempSync(join(parent, 'skillshot-'));
-  const applied = [];
-  const created = new Set();
-  let backup;
-  try {
-    if ([...changes.values()].some(({ before }) => before !== undefined)) {
-      backup = mkdtempSync(join(parent, 'skillshot-backup-'));
-    }
-    for (const [path, { before, after }] of changes) {
-      const staged = join(staging, path);
-      mkdirSync(dirname(staged), { recursive: true });
-      writeFileSync(staged, after);
-      if (before !== undefined) {
-        const saved = join(backup, path);
-        mkdirSync(dirname(saved), { recursive: true });
-        writeFileSync(saved, before);
-      }
-    }
-    for (const [path, { before }] of changes) {
-      const target = join(destination, path);
-      const actual = updateFile(target, destination);
-      if (!(before === undefined ? actual === undefined : actual?.equals(before))) {
-        throw new Error(`Installed file changed during update: ${target}`);
-      }
-      const missing = [];
-      for (let directory = dirname(target); directory !== destination && !findEntry(directory);
-        directory = dirname(directory)) {
-        missing.push(directory);
-      }
-      for (const directory of missing.reverse()) {
-        mkdirSync(directory);
-        created.add(directory);
-      }
-      const staged = join(staging, path);
-      if (before === undefined) linkSync(staged, target);
-      else renameSync(staged, target);
-      applied.push(path);
-    }
-    return backup;
-  } catch (error) {
-    try {
-      for (const path of applied.reverse()) {
-        const target = join(destination, path);
-        const { before, after } = changes.get(path);
-        if (!updateFile(target, destination)?.equals(after)) continue;
-        if (before === undefined) unlinkSync(target);
-        else {
-          const restore = join(staging, path);
-          writeFileSync(restore, before);
-          renameSync(restore, target);
-        }
-      }
-      for (const directory of [...created].sort((a, b) => b.length - a.length)) {
-        if (readdirSync(directory).length === 0) rmdirSync(directory);
-      }
-    } catch (rollbackError) {
-      throw new Error(`${error.message}. Rollback failed: ${rollbackError.message}. Backups: ${backup ?? 'none'}`);
-    }
-    throw new Error(backup ? `${error.message}. Backups: ${backup}` : error.message);
-  } finally {
-    rmSync(staging, { recursive: true, force: true });
-  }
 }
 
 function install(platform, scopeRoot, update = false) {
@@ -249,7 +146,7 @@ async function verifyCodex() {
     mkdirSync(project);
     mkdirSync(config);
     execFileSync('git', ['init', '-q'], { cwd: project });
-    install('codex', project);
+    execFileSync(process.execPath, [join(root, 'bin', 'skillshot.mjs'), 'init', project]);
     const { skills, errors } = await discover(project, config);
     const directory = join(project, '.agents', 'skills');
     const discovered = new Map();

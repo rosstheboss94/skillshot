@@ -1,209 +1,128 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { scenarios } from '../../skills/eval/scripts/evaluate.mjs';
 
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const roles = new Set(['orchestrator', 'architect', 'implementer', 'reviewer', 'verifier', 'researcher', 'utility']);
-const flags = ['delegation', 'parallel', 'independent_review', 'npc'];
-const preferences = ['provider', 'model', 'effort', 'fallback', 'complexity'];
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 
-function markdown(directory, recursive = false) {
+function markdown(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const path = join(directory, entry.name);
-    if (recursive && entry.isDirectory()) return markdown(path, true);
+    if (entry.isDirectory()) return markdown(path);
     return entry.isFile() && entry.name.endsWith('.md') ? [path] : [];
   });
 }
 
-function links(source) {
-  return [...source.matchAll(/(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)/g)].map(match => match[1]);
-}
-
-function inside(path, directory) {
-  const local = relative(directory, path);
+function inside(path, parent) {
+  const local = relative(parent, path);
   return !isAbsolute(local) && local !== '..' && !local.startsWith('..' + sep);
 }
 
-function sameSet(a, b) {
-  return a.size === b.size && [...a].every(item => b.has(item));
-}
-
-// Bundled routing templates use a small, documented subset of TOML.
-function template(path) {
-  const sections = new Map([['', new Map()]]);
-  let section = '';
-  for (const [index, line] of read(path).split('\n').entries()) {
-    const value = line.trim();
-    if (!value || value.startsWith('#')) continue;
-    const header = /^\[([a-z_.]+)\]$/.exec(value);
-    const assignment = /^([a-z_]+)\s*=\s*(.+)$/.exec(value);
-    const invalid = new Error(basename(path) + ':' + (index + 1) + ': invalid routing template');
-    if (header) {
-      section = header[1];
-      if (sections.has(section) ||
-          (section !== 'execution' && (!section.startsWith('roles.') || !roles.has(section.slice(6))))) {
-        throw invalid;
-      }
-      sections.set(section, new Map());
-    } else if (assignment) {
-      const [, key, raw] = assignment;
-      const fields = sections.get(section);
-      const parsed = JSON.parse(raw);
-      const allowed = section === '' ? key === 'schema' && parsed === 1
-        : section === 'execution' ? flags.includes(key) && typeof parsed === 'boolean'
-        : preferences.includes(key) && typeof parsed === 'string' && parsed.trim() &&
-          !/[\x00-\x1f]/.test(parsed) &&
-          (key !== 'complexity' || ['any', 'routine', 'complex'].includes(parsed));
-      if (fields.has(key) || !allowed) throw invalid;
-      fields.set(key, parsed);
-    } else {
-      throw invalid;
-    }
-  }
-  return sections;
-}
-
-function checkRouting(root) {
-  const directory = join(root, 'skills/skillshot-setup/references');
-  const defaults = template(join(directory, 'defaults.toml'));
-  const sample = template(join(directory, 'models.example.toml'));
-  const defaultExecution = defaults.get('execution') ?? new Map();
-  const executionOverrides = sample.get('execution') ?? new Map();
-  const execution = new Map([...defaultExecution, ...executionOverrides]);
-  if (flags.some(flag => !defaultExecution.has(flag)) ||
-      (defaultExecution.get('parallel') && !defaultExecution.get('delegation')) ||
-      (executionOverrides.get('parallel') && !execution.get('delegation'))) {
-    throw new Error('Invalid effective routing flags');
-  }
-  for (const role of roles) {
-    const section = 'roles.' + role;
-    if (!defaults.has(section)) throw new Error('Missing routing defaults for ' + role);
-    const fields = new Map([...defaults.get(section), ...(sample.get(section) ?? [])]);
-    if (!fields.has('model') && ['provider', 'fallback'].some(key => fields.has(key))) {
-      throw new Error('Routing role requires a model: ' + role);
-    }
-  }
-}
-
-function caseCoverage(root, units) {
-  const directory = join(root, 'skills/eval/references');
-  const cases = JSON.parse(read(join(directory, 'scenarios.json')));
-  if (!Array.isArray(cases)) throw new Error('Expected scenario list');
-  const ids = new Set();
-  const coverage = new Map();
-  const expectedTargets = new Set(Object.entries(units)
-    .flatMap(([kind, names]) => [...names].map(name => kind + ':' + name)));
-  const labels = list => Array.isArray(list) && list.every(label => typeof label === 'string' && identifier.test(label));
-  for (const item of cases) {
-    const { id, target, prompt, expect, forbid, simulated, order, polarity, fixture } = item;
-    if (typeof id !== 'string' || !identifier.test(id) || ids.has(id) ||
-        !expectedTargets.has(target) || typeof prompt !== 'string' || !prompt.trim() ||
-        ![expect, forbid, simulated].every(labels) || !expect.length ||
-        expect.some(label => forbid.includes(label)) || !Array.isArray(order) ||
-        order.some(group => !labels(group) || group.length < 2 ||
-          new Set(group).size !== group.length || group.some(label => !expect.includes(label))) ||
-        !['positive', 'negative'].includes(polarity) ||
-        typeof fixture !== 'string' || !identifier.test(fixture) ||
-        !existsSync(join(directory, 'fixtures', fixture))) {
-      throw new Error('Invalid scenario: ' + id);
-    }
-    ids.add(id);
-    if (!coverage.has(target)) coverage.set(target, new Set());
-    coverage.get(target).add(polarity);
-  }
-  if (!sameSet(expectedTargets, new Set(coverage.keys()))) throw new Error('Scenario target coverage differs from catalog');
-  return { coverage, count: cases.length };
-}
-
-export function validate(checkout, names) {
-  const root = realpathSync(checkout);
-  const skillRoot = join(root, 'skills');
-  const mode = join(skillRoot, 'skillshot-mode', 'references');
-  const principles = markdown(join(mode, 'principles')).filter(path => basename(path) !== 'INDEX.md');
-  const abilities = markdown(join(mode, 'abilities')).filter(path => basename(path) !== 'INDEX.md');
-  const units = {
-    skill: new Set(names),
-    principle: new Set(principles.map(path => basename(path, '.md'))),
-    ability: new Set(abilities.map(path => basename(path, '.md'))),
-  };
-  const errors = [];
-  let coverage = new Map();
-  let count = 0;
-  let maxLines = 0;
-  try {
-    checkRouting(root);
-  } catch (error) {
-    errors.push(error.message);
-  }
-  try {
-    ({ coverage, count } = caseCoverage(root, units));
-  } catch (error) {
-    errors.push(error.message);
-  }
-
-  const descriptions = new Set();
-  const paragraphs = new Map();
-  for (const name of names) {
-    const source = read(join(skillRoot, name, 'SKILL.md'));
-    const frontmatter = /^---\nname: ([a-z0-9-]+)\ndescription: (.+)\n---\n/.exec(source);
-    try {
-      const description = frontmatter && JSON.parse(frontmatter[2]);
-      if (frontmatter?.[1] !== name || !identifier.test(name) || name.length > 64 ||
-          typeof description !== 'string' || !description.trim() || description.length > 1024 ||
-          descriptions.has(description)) throw new Error('Invalid or duplicate skill metadata');
-      descriptions.add(description);
-    } catch (error) {
-      errors.push(name + ': ' + error.message);
-    }
-    const lines = source.trimEnd().split('\n').length;
-    maxLines = Math.max(maxLines, lines);
-    if (lines > 100) errors.push(name + ': skill exceeds local 100-line budget');
-    if (frontmatter) {
-      for (const block of source.slice(frontmatter[0].length).trim().split(/\n\n+/)) {
-        if (block.length < 120) continue;
-        if (paragraphs.has(block) && paragraphs.get(block) !== name) {
-          errors.push(name + ': duplicated instruction block');
-        }
-        paragraphs.set(block, name);
-      }
-    }
-  }
-
-  for (const path of [...markdown(root), ...markdown(join(root, 'docs'), true), ...markdown(skillRoot, true)]) {
-    for (const link of links(read(path))) {
+function checkLinks(root, skills, names, errors) {
+  const sources = ['README.md', 'AGENTS.md', 'CLAUDE.md'].map(name => join(root, name));
+  sources.push(...markdown(join(root, 'docs')), ...markdown(skills), ...markdown(join(root, 'abilities')));
+  for (const path of sources) {
+    const packaged = inside(path, skills) && names.has(relative(skills, path).split(sep)[0]);
+    for (const [, link] of read(path).matchAll(/\[[^\]\n]+\]\(([^)\s]+)\)/g)) {
       if (/^(?:https?:|mailto:|#)/.test(link)) continue;
-      const target = resolve(dirname(path), link.split('#', 1)[0]);
-      if (!existsSync(target) || !inside(realpathSync(target), inside(path, skillRoot) ? skillRoot : root)) {
+      const target = resolve(dirname(path), link.split('#')[0]);
+      const actual = existsSync(target) && realpathSync(target);
+      if (!actual || !inside(actual, root) ||
+          (packaged && !names.has(relative(skills, actual).split(sep)[0]))) {
         errors.push(relative(root, path) + ': unresolved or unpackaged link ' + link);
       }
     }
   }
+}
 
-  for (const [kind, catalog, pattern, pathFor] of [
-    ['skill', join(mode, 'catalog.md'), /^\.\.\/\.\.\/[^/]+\/SKILL\.md$/, name => '../../' + name + '/SKILL.md'],
-    ['principle', join(mode, 'principles', 'INDEX.md'), /^[^/]+\.md$/, name => name + '.md'],
-    ['ability', join(mode, 'abilities', 'INDEX.md'), /^[^/]+\.md$/, name => name + '.md'],
-  ]) {
-    const found = new Set(links(read(catalog)).filter(link => pattern.test(link)));
-    const expected = new Set([...units[kind]].map(pathFor));
-    if (!sameSet(found, expected)) errors.push(relative(root, catalog) + ': catalog differs from discovered inventory');
+function checkLoadout(skills, names, errors) {
+  const catalog = read(join(skills, 'using-skillshot/references/abilities.md'));
+  const commands = new Set(['help']);
+  const entries = new Set();
+  for (const line of catalog.split('\n').filter(line => line.startsWith('| `'))) {
+    const match = /^\| `([^`]+)` \| \[([^\]]+)\]\(\.\.\/\.\.\/([^/]+)\/SKILL\.md\) \| .+ \|$/.exec(line);
+    if (!match) {
+      errors.push('Invalid ability row: ' + line);
+      continue;
+    }
+    const [, command, name, path] = match;
+    if (!identifier.test(command) || commands.has(command) || (names.has(command) && command !== name)) {
+      errors.push('Invalid or ambiguous command: ' + command);
+    }
+    if (name !== path || !names.has(name) || entries.has(name)) errors.push('Invalid skill: ' + name);
+    commands.add(command);
+    entries.add(name);
   }
+  for (const name of names) {
+    if (!entries.has(name)) errors.push('Missing from loadout: ' + name);
+  }
+  return commands;
+}
 
-  for (const path of abilities) {
-    const seen = new Set();
-    for (const [, step, role, needs] of read(path).matchAll(/^\| ([a-z-]+) \| ([A-Za-z]+) \| ([^|]+?) \| .+ \|$/gm)) {
-      if (seen.has(step) || !roles.has(role.toLowerCase()) ||
-          (needs !== '—' && needs.split(', ').some(dependency => !seen.has(dependency)))) {
-        errors.push(relative(root, path) + ': invalid step ' + step);
+function checkAbilities(directory, names, commands, errors) {
+  const index = read(join(directory, 'INDEX.md'));
+  const abilities = new Set();
+  for (const path of markdown(directory)) {
+    const name = relative(directory, path).slice(0, -3);
+    if (name === 'INDEX') continue;
+    if (!identifier.test(name) || names.has(name) || commands.has(name)) {
+      errors.push('Invalid or ambiguous ability: ' + name);
+    }
+    if (!index.includes(`[${name}](${name}.md)`)) errors.push('Missing from ability index: ' + name);
+    const links = read(path).matchAll(/\(\.\.\/skills\/([^/]+)\/SKILL\.md\)/g);
+    const used = new Set(Array.from(links, match => match[1]));
+    if (used.size < 2 || [...used].some(id => !names.has(id))) {
+      errors.push('Ability must combine registered skills: ' + name);
+    }
+    abilities.add(name);
+  }
+  return abilities;
+}
+
+export function validate(checkout, discovered) {
+  const root = realpathSync(checkout);
+  const skills = join(root, 'skills');
+  const names = new Set(discovered);
+  const errors = [];
+  const descriptions = new Set();
+  for (const name of names) {
+    const source = read(join(skills, name, 'SKILL.md'));
+    const header = /^---\nname: (.+)\ndescription: (.+)\n---\n/.exec(source);
+    try {
+      const description = header && JSON.parse(header[2]);
+      if (header?.[1] !== name || !identifier.test(name) || name.length > 64 ||
+          typeof description !== 'string' || !description.trim() || description.length > 1024 ||
+          descriptions.has(description) || !source.slice(header[0].length).trim()) {
+        throw new Error('Invalid or duplicate metadata or empty instructions');
       }
-      seen.add(step);
+      descriptions.add(description);
+    } catch (error) {
+      errors.push(name + ': ' + error.message);
     }
-    const target = 'ability:' + basename(path, '.md');
-    const checked = coverage.get(target) ?? new Set();
-    if (!seen.size || !sameSet(checked, new Set(['positive', 'negative']))) {
-      errors.push(relative(root, path) + ': missing steps or success/recovery cases');
-    }
+    if (source.trimEnd().split('\n').length > 100) errors.push(name + ': split long instructions into references');
   }
-  const counts = Object.fromEntries(Object.entries(units).map(([kind, items]) => [kind, items.size]));
-  return { mode: 'static', counts, scenarios: count, max_skill_lines: maxLines, errors };
+
+  let count = 0;
+  let abilities = new Set();
+  try {
+    const commands = checkLoadout(skills, names, errors);
+    abilities = checkAbilities(join(root, 'abilities'), names, commands, errors);
+    checkLinks(root, skills, names, errors);
+    const cases = scenarios();
+    count = cases.length;
+    const targets = new Set(cases.map(entry => entry.target));
+    const expected = new Set([
+      ...Array.from(names, name => 'skill:' + name),
+      ...Array.from(abilities, name => 'ability:' + name),
+    ]);
+    for (const target of expected) {
+      if (!targets.has(target)) errors.push('Missing scenarios for ' + target);
+    }
+    for (const target of targets) {
+      if (!expected.has(target)) errors.push('Unknown scenario target: ' + target);
+    }
+  } catch (error) {
+    errors.push(error.message);
+  }
+  return { mode: 'static', skills: names.size, abilities: abilities.size, scenarios: count, errors };
 }

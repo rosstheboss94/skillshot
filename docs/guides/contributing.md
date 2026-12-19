@@ -1,9 +1,16 @@
-# Extending Skillshot
+# Contributing skills and abilities
 
-- **Skill.** Add `skills/<name>/SKILL.md` with the matching lowercase hyphenated `name` and a double-quoted plain-text `description` stating the activation boundary. Use concise instructions for inputs, tools in generic terms, verification, side effects, failure behavior and output. Put extra context in relative references. Update the [catalog](../../skills/skillshot-mode/references/catalog.md) and add a `skill:<name>` scenario covering its normal use and a targeted negative case where meaningful.
-- **Principle.** Add a leaf to the [principles directory](../../skills/skillshot-mode/references/principles/INDEX.md), include its trigger and example, register its name in the index and add a `principle:<id>` scenario. No changes to orchestration are required.
-- **Ability.** Add a leaf beside the [ability index](../../skills/skillshot-mode/references/abilities/INDEX.md). Specify an objective, preconditions, ordered step table with unique IDs, logical roles, dependencies, skill links, verification and completion. Mention separate outputs, independent work candidates, how failures change the plan and authorization. Add both positive and recovery cases.
-- **Platform adapter.** Verify installed skill directory and invocation syntax against platform docs and an isolated target. Add layouts with sibling skill folders to the shared installer in `scripts/lib/tooling.mjs`. Document native setup, feature limits and a reproducible smoke check. Preserve one shared copy of each instruction.
-- **Correction.** Record the demonstrated mistake and alternatives, add a positive regression and negative control, compare matched evidence, and submit a reversible source diff for review. See the [improvement workflow](../../skills/skillshot-mode/references/improvement.md).
+Follow [Writing Skills](../../skills/writing-skills/SKILL.md). Give each skill a single source in `skills/<id>/SKILL.md` and a short command in the [skill catalog](../../skills/using-skillshot/references/abilities.md). Register workflows combining multiple skills in the [ability index](../../abilities/INDEX.md). Link references relatively and include any new resources in the npm package. Keep host specifics in the [installation guide](installation.md). Provide both shell and PowerShell wrappers for bundled commands with a shared Node.js implementation.
 
-Run the static validator, unit tests, selected simulated evaluations and native checks applicable to the change. Record which work was observed and which evidence supports a claim. Use the [evaluation protocol](../../skills/eval/references/README.md) when comparing agent behavior.
+Add [scenarios](../../skills/eval/references/scenarios.json) targeting `skill:<id>` or `ability:<id>`. Include observable required events, forbidden effects and only meaningful order constraints. Use disposable fixtures. Update the inventory assertions for changes in coverage.
+
+```sh
+sh scripts/validate.sh
+node --test
+sh skills/eval/scripts/evaluate.sh simulated
+sh scripts/verify_codex.sh
+```
+
+On Windows run the equivalent `.ps1` wrappers. Static checks examine the source. Simulated evaluation grades example event lists. Native discovery checks the loader. To assess actual behavior, run the prompt in a disposable workspace without the expected events, capture the output and changes, and score evidence with `evaluate.sh actual --scenario <id> --input <file>`. See the [record format](../../skills/eval/references/README.md).
+
+After checking the source, update your Home Repo installation with the [installer](installation.md).
