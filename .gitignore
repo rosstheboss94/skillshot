@@ -5,6 +5,7 @@ __pycache__/
 .cursor/skills/
 .claude/skills/
 /repos/
+/skillshot-backup-*/
 /skillshot-*.tgz
 .agents/skillshot-backup-*/
 .claude/skillshot-backup-*/

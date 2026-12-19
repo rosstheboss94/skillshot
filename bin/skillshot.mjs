@@ -4,9 +4,10 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyUpdate, findEntry, manifest, updateFile } from '../scripts/lib/files.mjs';
 import { discoverSkills, hostFiles } from '../scripts/lib/skills.mjs';
+import { agentFiles, definitionHeader } from '../scripts/lib/agents.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const usage = 'Usage: npx skillshot init <workspace>';
+const usage = 'Usage: npx skillshot init <workspace> | npx skillshot sync-agents <workspace>';
 
 function workspaceFiles() {
   const files = new Map();
@@ -33,19 +34,36 @@ function workspaceFiles() {
   return files;
 }
 
-function initialize(destination) {
+function writeChanges(destination, changes) {
+  if (!changes.size) return;
+  const backup = applyUpdate(destination, changes, destination);
+  if (backup) console.log(`Original files backed up in ${backup}`);
+}
+
+function initialize(destination, syncOnly) {
   const repos = join(destination, 'repos');
-  for (const path of [destination, repos]) {
+  for (const path of syncOnly ? [destination] : [destination, repos]) {
     const entry = findEntry(path);
     if (entry && !entry.isDirectory()) throw new Error(`Expected an unlinked directory: ${path}`);
   }
 
   const changes = new Map();
-  for (const [path, after] of workspaceFiles()) {
+  const files = syncOnly ? new Map() : workspaceFiles();
+  for (const [path, data] of agentFiles(destination, syncOnly ? undefined : root)) files.set(path, data);
+  for (const [path, after] of files) {
     const before = updateFile(join(destination, path), destination);
     if (before?.equals(after)) continue;
-    if (before) throw new Error(`Existing file differs: ${path}. Review it before initializing.`);
+    const header = definitionHeader(path);
+    if (before && !(syncOnly && header && before.toString().replaceAll('\r\n', '\n').startsWith(header + '\n'))) {
+      throw new Error(`Existing file differs: ${path}. Review it before proceeding.`);
+    }
     changes.set(path, { before, after });
+  }
+
+  if (syncOnly) {
+    writeChanges(destination, changes);
+    console.log(`Updated ${changes.size} subagent definitions`);
+    return;
   }
 
   function appendMissing(path, entries) {
@@ -68,23 +86,21 @@ function initialize(destination) {
     [/^\/skillshot-backup-\*\/\r?$/m, '/skillshot-backup-*/'],
   ]);
   mkdirSync(repos, { recursive: true });
-  if (changes.size) {
-    const backup = applyUpdate(destination, changes, destination);
-    if (backup) console.log(`Original files backed up in ${backup}`);
-  }
+  writeChanges(destination, changes);
   console.log(`Skillshot workspace ready at ${destination}`);
-  console.log('Place independent checkouts in repos/ and start Codex or Claude Code at the workspace root.');
+  console.log('Place independent checkouts in repos/ and start Codex, Grok Build or Claude Code at the workspace root.');
 }
 
 function main(args) {
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) return console.log(usage);
   const [command, workspace] = args;
-  if (command === 'init' && ['--help', '-h'].includes(workspace)) return console.log(usage);
-  if (command !== 'init' || args.length !== 2 || !workspace.trim() || workspace.startsWith('-')) {
+  if (!['init', 'sync-agents'].includes(command)) throw new Error(usage);
+  if (['--help', '-h'].includes(workspace)) return console.log(usage);
+  if (args.length !== 2 || !workspace.trim() || workspace.startsWith('-')) {
     throw new Error(usage);
   }
   if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('Skillshot requires Node.js 22 or later.');
-  initialize(resolve(workspace));
+  initialize(resolve(workspace), command === 'sync-agents');
 }
 
 try {

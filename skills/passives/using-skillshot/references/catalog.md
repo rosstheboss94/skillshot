@@ -2,6 +2,8 @@
 
 Use a skill ID or type `skillshot <command> <task>` in chat. Use `skillshot help` to see the loadout.
 
+Each macro handles one task. For a complete workflow, see `combos/INDEX.md` in the workspace root. It lists `feature`, `bug-fix`, `refactor`, `audit` and `onboard`.
+
 ## Passives
 
 Always active. Quickshot sets the default style.
@@ -9,26 +11,27 @@ Always active. Quickshot sets the default style.
 | Command | Skill | When to use it |
 |---|---|---|
 | `loadout` | [using-skillshot](../../../passives/using-skillshot/SKILL.md) | Route requests and show the loadout. |
+| `attune` | [attunement](../../../passives/attunement/SKILL.md) | Resolve project instructions and local skills when entering or switching targets. |
 | `quickshot` | [quickshot](../../../passives/quickshot/SKILL.md) | By default for concise updates, questions and answers, or to simplify a reply. |
 
 ## Macros
 
-The agent selects these when the task matches. You can also call one directly.
+The agent selects these when the task matches. To call a macro directly, type `skillshot <folder-name> <task>`. For example, `skillshot hunt find the cause of the checkout failure`.
 
 | Command | Skill | When to use it |
 |---|---|---|
-| `brainstorm` | [brainstorming](../../../macros/brainstorming/SKILL.md) | At the start of new features, behavior changes and creative design work. |
-| `plan` | [writing-plans](../../../macros/writing-plans/SKILL.md) | With agreed requirements for a multi-step change before implementation. |
-| `worktree` | [using-git-worktrees](../../../macros/using-git-worktrees/SKILL.md) | Before executing a plan or when work needs an isolated branch and checkout. |
-| `execute` | [executing-plans](../../../macros/executing-plans/SKILL.md) | To implement an approved plan inline, including when workers are unavailable or the tasks share state. |
-| `squad` | [subagent-driven-development](../../../macros/subagent-driven-development/SKILL.md) | To execute an approved plan with independently reviewable tasks and authorized workers. |
-| `parallel` | [dispatching-parallel-agents](../../../macros/dispatching-parallel-agents/SKILL.md) | For two or more independent investigations or tasks that can proceed without shared mutable state. |
-| `tdd` | [test-driven-development](../../../macros/test-driven-development/SKILL.md) | Before changing production behavior, implementing features or correcting defects. |
-| `debug` | [systematic-debugging](../../../macros/systematic-debugging/SKILL.md) | For bugs, unexpected results, build errors or failing tests before recommending a fix. |
-| `verify` | [verification-before-completion](../../../macros/verification-before-completion/SKILL.md) | Before reporting a result as complete, fixed, passing or ready for integration. |
-| `review` | [requesting-code-review](../../../macros/requesting-code-review/SKILL.md) | At a task boundary, after a substantial implementation or before integrating a branch. |
-| `feedback` | [receiving-code-review](../../../macros/receiving-code-review/SKILL.md) | When deciding how to handle review comments or requested revisions. |
-| `finish` | [finishing-a-development-branch](../../../macros/finishing-a-development-branch/SKILL.md) | When implementation is complete and the user needs to keep, integrate or discard the work. |
+| `scout` | [scout](../../../macros/scout/SKILL.md) | Explore existing code, compare options or clarify a design. |
+| `gameplan` | [gameplan](../../../macros/gameplan/SKILL.md) | Turn agreed requirements into a step-by-step implementation plan. |
+| `sandbox` | [sandbox](../../../macros/sandbox/SKILL.md) | Set up or verify an isolated Git worktree. |
+| `solo` | [solo](../../../macros/solo/SKILL.md) | Implement an approved plan directly, one task at a time. |
+| `squad` | [squad](../../../macros/squad/SKILL.md) | Coordinate authorized agents and check their individual tasks. |
+| `splitpush` | [splitpush](../../../macros/splitpush/SKILL.md) | Run independent tasks or investigations in parallel with authorized agents. |
+| `proving-grounds` | [proving-grounds](../../../macros/proving-grounds/SKILL.md) | Test new behavior first or capture existing behavior before a refactor. |
+| `hunt` | [hunt](../../../macros/hunt/SKILL.md) | Reproduce a bug and report its cause without editing code. |
+| `checkpoint` | [checkpoint](../../../macros/checkpoint/SKILL.md) | Verify the result before reporting success. |
+| `replay` | [replay](../../../macros/replay/SKILL.md) | Review code against requirements and check for regressions. |
+| `debrief` | [debrief](../../../macros/debrief/SKILL.md) | Evaluate review feedback and decide which revisions to make. |
+| `endgame` | [endgame](../../../macros/endgame/SKILL.md) | Finish a development branch by keeping, integrating or discarding the work as requested. |
 
 ## Abilities
 

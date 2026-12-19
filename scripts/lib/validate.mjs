@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { scenarios } from '../../eval/scripts/evaluate.mjs';
 import { categories } from './skills.mjs';
+import { agentFiles, definitionHeader } from './agents.mjs';
 
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -53,6 +54,9 @@ function checkLoadout(skills, discovered, errors) {
       continue;
     }
     const [, command, name, category, path] = match;
+    if (category === 'macros' && command !== name) {
+      errors.push('Macro command must match its skill ID: ' + name);
+    }
     if (!identifier.test(command) || commands.has(command) || (discovered.has(command) && command !== name)) {
       errors.push('Invalid or ambiguous command: ' + command);
     }
@@ -115,8 +119,17 @@ export function validate(checkout, discovered) {
   }
 
   let count = 0;
+  let subagents = 0;
   let combos = new Set();
   try {
+    for (const [path, expected] of agentFiles(root)) {
+      if (!definitionHeader(path)) continue;
+      subagents++;
+      const file = join(root, path);
+      if (!existsSync(file) || read(file) !== expected.toString()) {
+        errors.push('Missing or stale ' + path + '. Run sync-agents .');
+      }
+    }
     const commands = checkLoadout(skills, discovered, errors);
     combos = checkCombos(join(root, 'combos'), names, commands, errors);
     checkLinks(root, skills, discovered, errors);
@@ -136,5 +149,5 @@ export function validate(checkout, discovered) {
   } catch (error) {
     errors.push(error.message);
   }
-  return { mode: 'static', skills: names.size, categories: counts, combos: combos.size, scenarios: count, errors };
+  return { mode: 'static', skills: names.size, categories: counts, combos: combos.size, subagents, scenarios: count, errors };
 }

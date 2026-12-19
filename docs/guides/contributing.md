@@ -2,6 +2,8 @@
 
 Follow [Levelup](../../skills/abilities/levelup/SKILL.md). Give each skill a single source in `skills/<category>/<id>/SKILL.md` and a short command in the [skill catalog](../../skills/passives/using-skillshot/references/catalog.md). Register workflows combining multiple skills in the [combo index](../../combos/INDEX.md). Link references relatively and include any new resources in the npm package. Keep host specifics in the [installation guide](installation.md). Provide both shell and PowerShell wrappers for bundled commands with a shared Node.js implementation.
 
+For a macro, use the same name for the folder, skill ID and chat command. For example, `skills/macros/hunt/SKILL.md` declares `name: hunt` and runs with `skillshot hunt`.
+
 Add [scenarios](../../eval/references/scenarios.json) targeting `skill:<id>` or `combo:<id>`. Include observable required events, forbidden effects and only meaningful order constraints. Use disposable fixtures. Update the inventory assertions for changes in coverage.
 
 ```sh

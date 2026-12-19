@@ -18,7 +18,7 @@ An example input shape for an actual run follows. Replace the example pointers w
       "evidence": ["session#reply"],
       "events": [
         {"action": "lists-skills", "evidence": "session#reply"},
-        {"action": "gives-plan-command", "evidence": "session#reply"}
+        {"action": "gives-gameplan-command", "evidence": "session#reply"}
       ]
     }]
   }

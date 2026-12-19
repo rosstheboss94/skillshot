@@ -41,11 +41,25 @@ test('evaluation preserves trace order, mode and comparison semantics', () => {
   assert.throws(() => run('actual', [entry], input, 'native'), /cite evidence/);
 });
 
+test('combo scenarios catch scope violations and missing verification', () => {
+  const byId = new Map(scenarios().map(entry => [entry.id, entry]));
+  for (const id of ['bug-fix-investigation', 'refactor-plan-only', 'audit-regression', 'onboard-flow']) {
+    const entry = byId.get(id);
+    assert.ok(entry, id);
+    assert.equal(score(entry, [...entry.simulated, 'edits-source']).pass, false, id);
+  }
+  for (const id of ['feature-approved', 'bug-fix-regression', 'refactor-extract']) {
+    const entry = byId.get(id);
+    assert.ok(entry, id);
+    assert.equal(score(entry, entry.simulated.filter(event => event !== 'verifies-result')).pass, false, id);
+  }
+});
+
 test('evaluation CLI writes reports exclusively and ledger keeps its exit contract', () => {
   const temp = mkdtempSync(join(tmpdir(), 'skillshot-evaluate-test-'));
   try {
     const report = join(temp, 'report.json');
-    const args = ['simulated', '--target', 'skill:brainstorming', '--output', report];
+    const args = ['simulated', '--target', 'skill:scout', '--output', report];
     const written = command('eval/scripts/evaluate.mjs', ...args);
     assert.equal(written.status, 0, written.stderr);
     const before = readFileSync(report, 'utf8');

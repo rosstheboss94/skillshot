@@ -1,0 +1,34 @@
+{
+  "agents": {
+    "architect": {
+      "codex": { "model": "gpt-6.2-sol", "effort": "xhigh" },
+      "grok": { "model": "grok-4.7", "effort": "xhigh" },
+      "claude": { "model": "claude-opus-5-5", "effort": "xhigh" }
+    },
+    "implementer": {
+      "codex": { "model": "gpt-6-luna", "effort": "high" },
+      "grok": { "model": "grok-4.7", "effort": "high" },
+      "claude": { "model": "claude-sonnet-5-5", "effort": "high" }
+    },
+    "researcher": {
+      "codex": { "model": "gpt-6-luna", "effort": "medium" },
+      "grok": { "model": "grok-4.7", "effort": "medium" },
+      "claude": { "model": "claude-sonnet-5-5", "effort": "medium" }
+    },
+    "tester": {
+      "codex": { "model": "gpt-6-luna", "effort": "medium" },
+      "grok": { "model": "grok-4.7", "effort": "medium" },
+      "claude": { "model": "claude-sonnet-5-5", "effort": "medium" }
+    },
+    "reviewer": {
+      "codex": { "model": "gpt-6-luna", "effort": "high" },
+      "grok": { "model": "grok-4.7", "effort": "high" },
+      "claude": { "model": "claude-sonnet-5-5", "effort": "high" }
+    },
+    "security": {
+      "codex": { "model": "gpt-6-luna", "effort": "high" },
+      "grok": { "model": "grok-4.7", "effort": "high" },
+      "claude": { "model": "claude-sonnet-5-5", "effort": "high" }
+    }
+  }
+}
