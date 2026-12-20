@@ -83,7 +83,7 @@ test('validator emits the static inventory and reports success', () => {
   assert.deepEqual(report.categories, { passives: 3, macros: 12, abilities: 3 });
   assert.equal(report.combos, 5);
   assert.equal(report.subagents, 18);
-  assert.equal(report.scenarios, 42);
+  assert.equal(report.scenarios, 46);
   assert.deepEqual(report.errors, []);
 });
 

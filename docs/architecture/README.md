@@ -12,4 +12,6 @@ The workspace initializer writes editable instructions in `skills/` and creates 
 
 [Role selection](../../skills/passives/using-skillshot/references/delegation.md) assigns authorized work to a specialist. Role instructions live under `agents/`. [skillshot.json](../../skillshot.json) supplies settings for subagents only. Initialization and `sync-agents` generate TOML for Codex and Markdown for Grok Build and Claude Code. Static validation checks each host's definitions against the sources.
 
+Initialization and updates share the package file list and the backup and rollback code. The updater compares text with normalized line endings against fingerprints in `.skillshot/workspace.json`. Only the package supplies destination paths. For v0.1.0, `scripts/lib/workspace-0.1.0.json` records the original guidance and SHA-256 fingerprints of a clean workspace initialized from the published package. Editable role sources and settings remain workspace inputs. The preview and apply commands build the same change list.
+
 The framework adapts the [Superpowers skill set](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills). Task tracking, worktrees, reviews and verification use the host's tools and permissions.

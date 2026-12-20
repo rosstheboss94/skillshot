@@ -2,6 +2,10 @@
 
 Start Codex, Grok Build or Claude Code in the workspace root. The root AGENTS.md holds shared instructions. CLAUDE.md imports those instructions and can also hold Claude-specific guidance. Shared skills live in `skills/`. Workflows in `combos/` combine them. All projects use this one installation.
 
+## Keep the workspace current
+
+Run `npx skillshot@latest version` from this root to compare versions. Preview with `npx skillshot@latest update . --dry-run`, then run `npx skillshot@latest update .` to apply changes. Check any reported local overrides, retain `.skillshot/workspace.json` and restart your session. Updates leave child repositories alone.
+
 ## Add a project
 
 Clone an independent Git repository under `repos/<name>/`. The workspace ignores `repos/` so each project owns its history. Start a new session from the workspace root and name one or more projects in your request.

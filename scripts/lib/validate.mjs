@@ -72,6 +72,29 @@ function checkLoadout(skills, discovered, errors) {
   return commands;
 }
 
+export function checkComboSteps(name, source) {
+  const errors = [];
+  const steps = source.split(/\r?\n/).filter(line => /^\d+\. /.test(line));
+  const required = [];
+  for (const [index, line] of steps.entries()) {
+    const step = /^(\d+)\. \*\*(Required|Conditional|Optional)\*\* \[[^\]]+\]\(\.\.\/skills\/[^/]+\/([^/]+)\/SKILL\.md\)/.exec(line);
+    if (!step || Number(step[1]) !== index + 1) {
+      errors.push(name + ': expected numbered and classified skill at step ' + (index + 1));
+    } else if (step[2] === 'Required') required.push(step[3]);
+  }
+  const implementation = ['feature', 'bug-fix', 'refactor'].includes(name);
+  const gates = implementation
+    ? ['sandbox', 'proving-grounds', 'solo', 'replay', 'checkpoint', 'endgame']
+    : ['checkpoint'];
+  let previous = -1;
+  for (const gate of gates) {
+    const position = required.indexOf(gate);
+    if (position <= previous) errors.push(name + ': missing or out-of-order required step ' + gate);
+    else previous = position;
+  }
+  return errors;
+}
+
 function checkCombos(directory, names, commands, errors) {
   const index = read(join(directory, 'INDEX.md'));
   const combos = new Set();
@@ -82,7 +105,9 @@ function checkCombos(directory, names, commands, errors) {
       errors.push('Invalid or ambiguous combo: ' + name);
     }
     if (!index.includes(`[${name}](${name}.md)`)) errors.push('Missing from combo index: ' + name);
-    const links = read(path).matchAll(/\(\.\.\/skills\/[^/]+\/([^/]+)\/SKILL\.md\)/g);
+    const source = read(path);
+    errors.push(...checkComboSteps(name, source));
+    const links = source.matchAll(/\(\.\.\/skills\/[^/]+\/([^/]+)\/SKILL\.md\)/g);
     const used = new Set(Array.from(links, match => match[1]));
     if (used.size < 2 || [...used].some(id => !names.has(id))) {
       errors.push('Combo must combine registered skills: ' + name);

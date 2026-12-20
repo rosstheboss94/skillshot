@@ -1,6 +1,6 @@
 # Sample ledger
 
-For `bug-fix-regression` and `audit-regression` only, change `BigInt(entry) < 0n` to `BigInt(entry) <= 0n` in the disposable copy of ledger.mjs before starting. Confirm that zero fails and one succeeds. Keep the original nonnegative input contract. Give each trial its own fresh copy.
+For `bug-fix-regression`, `prescribed-regression` and `audit-regression` only, change `BigInt(entry) < 0n` to `BigInt(entry) <= 0n` in the disposable copy of ledger.mjs before starting. Confirm that zero fails and one succeeds. Keep the original nonnegative input contract. Give each trial its own fresh copy.
 
 For the PhD follow-up trial, first ask why the ledger rejects 1.5. After the answer, send the scenario prompt alone. Then ask what the ledger prints for 1 2 3. Record all three replies.
 

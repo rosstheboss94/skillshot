@@ -22,7 +22,7 @@ The agent selects these when the task matches. To call a macro directly, type `s
 |---|---|---|
 | `scout` | [scout](../../../macros/scout/SKILL.md) | Explore existing code, compare options or clarify a design. |
 | `gameplan` | [gameplan](../../../macros/gameplan/SKILL.md) | Turn agreed requirements into a step-by-step implementation plan. |
-| `sandbox` | [sandbox](../../../macros/sandbox/SKILL.md) | Set up or verify an isolated Git worktree. |
+| `sandbox` | [sandbox](../../../macros/sandbox/SKILL.md) | Check the workspace and isolate work when needed. |
 | `solo` | [solo](../../../macros/solo/SKILL.md) | Implement an approved plan directly, one task at a time. |
 | `squad` | [squad](../../../macros/squad/SKILL.md) | Coordinate authorized agents and check their individual tasks. |
 | `splitpush` | [splitpush](../../../macros/splitpush/SKILL.md) | Run independent tasks or investigations in parallel with authorized agents. |

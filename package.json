@@ -1,6 +1,6 @@
 {
   "name": "skillshot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Create a shared coding workspace with Skillshot skills and combos for Codex, Grok Build and Claude Code.",
   "repository": "github:rosstheboss94/skillshot",
   "bin": {
@@ -16,6 +16,8 @@
     "scripts/lib/agents.mjs",
     "scripts/lib/files.mjs",
     "scripts/lib/skills.mjs",
+    "scripts/lib/workspace.mjs",
+    "scripts/lib/workspace-0.1.0.json",
     "templates/AGENTS.md",
     "combos/*.md",
     "skills/*/*/SKILL.md",

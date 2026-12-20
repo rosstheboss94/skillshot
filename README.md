@@ -37,6 +37,18 @@ my-workspace/
 
 The installer creates an empty `repos/`. Clone your projects there. Each keeps its history and local instructions. Put shared guidance in `AGENTS.md`. Claude Code imports it through `CLAUDE.md`.
 
+## Update a workspace
+
+From your existing workspace root, check the installed version, preview the changes, then apply them.
+
+```sh
+npx skillshot@latest version
+npx skillshot@latest update . --dry-run
+npx skillshot@latest update .
+```
+
+The updater supports workspaces created with v0.1.0. It refreshes shared skills, combos, startup guidance and agent definitions. It backs up replaced files, lists local edits it preserves and leaves `repos/` alone. Your `skillshot.json` settings and role instructions stay in place. Review any preserved files for changes you want to merge, then start a new session. See the [update guide](docs/guides/installation.md#update-an-existing-workspace).
+
 ## Pick your loadout
 
 | Type | When it runs | Examples |
@@ -63,6 +75,17 @@ skillshot replay review the changes across both projects
 ```
 
 Use `hunt` to find a cause and `bug-fix` to correct it and verify the result. Both `audit` and `onboard` are read-only. See the [combo index](combos/INDEX.md) for examples and stopping points.
+
+### Follow a workflow
+
+For implementation, Skillshot shows the steps up front and reports progress in short updates. Required steps need evidence. Conditional steps need a reason when skipped. Optional work such as parallel investigation still needs authorization. For example, changing a local preview setting might start like this.
+
+```text
+Feature | Scout done | Gameplan skipped (one local setting) | Sandbox active
+Next | Proving Grounds → Solo → Replay → Checkpoint → Endgame
+```
+
+Even a one-line fix gets a before-and-after check, review and verification. Project skills can supply evidence along the way. If a required check is blocked, the agent reports the gap and limits its conclusions. Endgame leaves the work in place unless you request another action. Design-only and read-only requests stop at their requested deliverable.
 
 [Attunement](skills/passives/attunement/SKILL.md) checks project instructions and skills as you switch targets. Use `skillshot attune storefront` to see which files apply without running a project skill. Child repositories keep their own files and settings.
 

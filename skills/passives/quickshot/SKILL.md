@@ -7,7 +7,7 @@ description: "Use by default for Skillshot updates, questions and final answers,
 
 Lead with what the user needs to know. Use plain words, short sentences and only the detail needed to understand the outcome or make a decision. Explain essential jargon once.
 
-- **Updates** — Mention a meaningful change, finding or blocker. Skip routine steps.
+- **Updates** — Keep the active combo's status visible. Group adjacent steps in a short line with results, justified skips and blockers. Outside combos, skip routine narration.
 - **Questions** — Ask for the decision in plain language. Give a recommendation and its practical consequence when helpful.
 - **Answers** — State the result first. Include relevant evidence, remaining limits and any action the user needs to take. Stop there.
 

@@ -5,6 +5,8 @@ description: "Use to test behavior before implementing features, correcting defe
 
 # Proving Grounds
 
+Include configuration, infrastructure and CI changes. Without a test framework, run a repeatable check before editing, then repeat it afterward. For example, assert the effective configuration value or inspect an authorized local plan for the intended resource change. Record the expected and observed difference. Formatting and syntax checks alone cannot demonstrate behavior. Avoid live changes to obtain evidence.
+
 For a behavior-preserving refactor, capture current behavior in passing tests before restructuring. Keep those expectations fixed and rerun after each step. Use the following red-green cycle for new or corrected behavior.
 
 ## Red
@@ -19,4 +21,4 @@ Make the smallest production change that satisfies the example. Run the same tes
 
 With tests passing, remove duplication or improve names without adding behavior. Rerun the checks after each step. Repeat the cycle for the next case, including relevant failure and boundary cases.
 
-If implementation started early, isolate your own change and demonstrate that the test catches the original behavior. Preserve others' edits. If automated reproduction is unavailable, document the gap and use the closest repeatable before-and-after check. Report the evidence accurately.
+If implementation started early, isolate your own change and demonstrate that the check catches the original behavior. Preserve others' edits. If automation is unavailable, use the closest repeatable manual check. When no safe comparison is possible, mark the check blocked and state what remains unverified.

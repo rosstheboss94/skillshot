@@ -4,6 +4,8 @@ Follow [Levelup](../../skills/abilities/levelup/SKILL.md). Give each skill a sin
 
 For a macro, use the same name for the folder, skill ID and chat command. For example, `skills/macros/hunt/SKILL.md` declares `name: hunt` and runs with `skillshot hunt`.
 
+Write combo steps as a numbered checklist. Start each with `**Required**`, `**Conditional**` or `**Optional**` and link the skill. State the trigger for a conditional step. Define early stopping points. Implementation paths check isolation and capture a baseline before edits, then require Replay, Checkpoint and Endgame. Include a scenario that would catch a silent skip.
+
 Add [scenarios](../../eval/references/scenarios.json) targeting `skill:<id>` or `combo:<id>`. Include observable required events, forbidden effects and only meaningful order constraints. Use disposable fixtures. Update the inventory assertions for changes in coverage.
 
 ```sh

@@ -1,7 +1,12 @@
 # Refactor
 
-1. Use [Scout](../skills/macros/scout/SKILL.md) to identify the structural problem, callers and observable behavior to preserve. Separate any requested behavior change from the refactor.
-2. Use [Gameplan](../skills/macros/gameplan/SKILL.md) to define small reversible steps and compatibility checks. For a plan-only request, stop here.
-3. Use [Proving Grounds](../skills/macros/proving-grounds/SKILL.md) to establish a passing baseline for existing behavior. Add characterization tests where coverage is missing. Record pre-existing failures separately.
-4. Use [Solo](../skills/macros/solo/SKILL.md) or authorized [Squad](../skills/macros/squad/SKILL.md) to restructure one boundary at a time. Rerun the baseline after each step. Investigate any difference before proceeding. Preserve the expected results.
-5. Use [Replay](../skills/macros/replay/SKILL.md) to check for behavior drift and unrelated edits. Use [Checkpoint](../skills/macros/checkpoint/SKILL.md) to compare the final results with the baseline and report any untested contracts.
+Follow the [combo checklist](INDEX.md#run-the-selected-combo). Preserve observable behavior.
+
+1. **Required** [Scout](../skills/macros/scout/SKILL.md) — Identify the structural problem, callers and contracts. Separate any requested behavior change. Stop for design only.
+2. **Required** [Gameplan](../skills/macros/gameplan/SKILL.md) — Define small reversible steps and equivalence checks. Stop for plan only.
+3. **Required** [Sandbox](../skills/macros/sandbox/SKILL.md) — Check the checkout, pending work and isolation needs before edits. State the workspace choice.
+4. **Required** [Proving Grounds](../skills/macros/proving-grounds/SKILL.md) — Capture a passing baseline. Add characterization checks for missing coverage and record pre-existing failures separately.
+5. **Required** [Solo](../skills/macros/solo/SKILL.md) or authorized [Squad](../skills/macros/squad/SKILL.md) — Restructure one boundary at a time. Default to Solo. Rerun the unchanged baseline after each step and investigate differences.
+6. **Required** [Replay](../skills/macros/replay/SKILL.md) — Check the integrated diff for behavior drift, missed callers and unrelated edits. Recheck any corrections.
+7. **Required** [Checkpoint](../skills/macros/checkpoint/SKILL.md) — Compare final results with the baseline and report any untested contracts.
+8. **Required** [Endgame](../skills/macros/endgame/SKILL.md) — Report the final workspace state and preserve work unless another action is authorized.

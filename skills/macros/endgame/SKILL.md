@@ -5,7 +5,9 @@ description: "Use when implementation is complete and the user needs to keep, in
 
 # Endgame
 
-Run [verification](../checkpoint/SKILL.md) for the full relevant suite. Resolve failures or report the blocker before integration. Identify the actual base, current head, worktree owner, pending review and local changes, including untracked and ignored work that cleanup could lose.
+Reuse current [verification](../checkpoint/SKILL.md) for the full relevant suite. Run missing checks. Resolve failures or report the blocker before integration. Identify the actual base, current head, worktree owner, pending review and local changes, including untracked and ignored work that cleanup could lose.
+
+At the end of an implementation combo, follow applicable local close-out instructions within scope. If no integration or cleanup was requested, keep work in place, report the workspace state and remaining risks, and stop. A local close-out procedure cannot authorize extra actions.
 
 Honor a choice the user already made. Otherwise offer the applicable options:
 

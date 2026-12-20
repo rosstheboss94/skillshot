@@ -8,7 +8,7 @@ To run a local build from the source checkout, use `sh scripts/init.sh ../my-wor
 
 ```sh
 npm pack
-npx --package=./skillshot-0.1.0.tgz skillshot init ../my-workspace
+npx --package=./skillshot-0.2.0.tgz skillshot init ../my-workspace
 ```
 
 Open the new folder in Codex, Grok Build or Claude Code. The initializer creates shared skills, combos, a [Home Repo guide](home-repo.md), native discovery entries and an empty `repos/` directory. Clone independent repositories there. The initializer leaves Git setup to you.
@@ -18,6 +18,24 @@ Existing AGENTS.md, CLAUDE.md and .gitignore files receive missing guidance once
 The editable source lives under `skills/passives/`, `skills/macros/` and `skills/abilities/`. Each host sees a flat list of names. Workspace guidance activates passives at startup. Macros can be selected automatically. For abilities, the installer sets `allow_implicit_invocation: false` in Codex and `disable-model-invocation: true` in Claude Code and Cursor. Invoke an ability with `$phd` in Codex, `/phd` in Claude Code or `skillshot phd` in workspace chat.
 
 Attunement discovers child skills by path. Check the selected skill's frontmatter and any `agents/openai.yaml` before use. Preserve `disable-model-invocation: true` and `allow_implicit_invocation: false` when switching hosts. Discovery does not add child skills to the host's command menu.
+
+## Update an existing workspace
+
+Run these commands from the Home Repo root with Node.js 22 or newer. You can replace `.` with a path to another workspace.
+
+```sh
+npx skillshot@latest version
+npx skillshot@latest update . --dry-run
+npx skillshot@latest update .
+```
+
+`version [workspace]` compares the installed workspace with the running CLI. Using `@latest` asks npm for the latest release. The CLI itself works offline and `--version` prints only its own version. From a source checkout, use `node bin/skillshot.mjs version ../my-workspace` and `node bin/skillshot.mjs update ../my-workspace --dry-run`. The corresponding `scripts/version` and `scripts/update` wrappers accept the same arguments with either `.sh` or `.ps1`.
+
+The preview lists the same additions, replacements and preserved edits as the update without writing workspace files or backups. Updates refresh the bundled skills, host discovery entries, combos, Home Repo guide and generated subagents. They restore missing bundled files. Skillshot uses your current `skillshot.json` and `agents/<role>/AGENT.md` to generate the definitions. It leaves other files and child projects in `repos/` alone.
+
+An unchanged Skillshot section in `AGENTS.md` receives new guidance in place. Personal text around it stays intact. Skillshot preserves customized sections and locally edited bundled files. Review paths marked `Preserve local edits` and merge any desired upstream changes manually. A current version can include local overrides. Missing imports and ignore entries are appended once. Replaced files are saved under the printed `skillshot-backup-*` directory with their original relative paths.
+
+Keep `.skillshot/workspace.json` with the workspace. It records the version and file fingerprints for future comparisons. Version 0.1.0 workspaces are recognized using their installed notice and configuration. Updating them requires no reinitialization. The updater refuses downgrades, invalid metadata and linked managed paths. Start a fresh agent session after an update.
 
 ## Shared subagents
 

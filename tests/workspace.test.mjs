@@ -45,6 +45,7 @@ test('init builds a shared workspace and exposes each skill to both hosts', t =>
     assert.ok(existsSync(join(root, 'skills/passives/attunement/scripts/resolve.' + ext)));
   }
   assert.match(read('AGENTS.md'), /combos\/INDEX.md/);
+  assert.match(read('AGENTS.md'), /checklist/i);
   assert.match(read('CLAUDE.md'), /^@AGENTS.md/m);
   assert.match(read('.gitignore'), /^\/repos\/$/m);
   assert.deepEqual(readdirSync(join(root, 'repos')), []);
@@ -91,11 +92,11 @@ test('init ships five combos with working links to their supporting skills', t =
   const combos = join(cwd, 'combos');
   const index = readFileSync(join(combos, 'INDEX.md'), 'utf8');
   const workflows = {
-    feature: ['scout', 'gameplan', 'sandbox', 'solo', 'squad', 'proving-grounds', 'replay', 'checkpoint'],
-    'bug-fix': ['hunt', 'proving-grounds', 'solo', 'checkpoint'],
-    refactor: ['scout', 'gameplan', 'proving-grounds', 'solo', 'squad', 'replay', 'checkpoint'],
-    audit: ['scout', 'splitpush', 'replay'],
-    onboard: ['attunement', 'scout'],
+    feature: ['scout', 'gameplan', 'sandbox', 'proving-grounds', 'solo', 'squad', 'replay', 'checkpoint', 'endgame'],
+    'bug-fix': ['hunt', 'gameplan', 'sandbox', 'proving-grounds', 'solo', 'replay', 'checkpoint', 'endgame'],
+    refactor: ['scout', 'gameplan', 'sandbox', 'proving-grounds', 'solo', 'squad', 'replay', 'checkpoint', 'endgame'],
+    audit: ['scout', 'splitpush', 'replay', 'checkpoint'],
+    onboard: ['attunement', 'scout', 'checkpoint'],
   };
   for (const [name, expected] of Object.entries(workflows)) {
     assert.ok(index.includes('[' + name + '](' + name + '.md)'));
@@ -105,7 +106,14 @@ test('init ships five combos with working links to their supporting skills', t =
       assert.ok(existsSync(join(combos, path)), name + ' -> ' + path);
       linked.add(id);
     }
-    for (const id of expected) assert.ok(linked.has(id), name + ' missing ' + id);
+    assert.deepEqual([...linked], expected, name);
+    const steps = body.split(/\r?\n/).filter(line => /^\d+\. /.test(line));
+    assert.ok(steps.length > 0);
+    for (const step of steps) assert.match(step, /^\d+\. \*\*(Required|Conditional|Optional)\*\* /);
+    for (const id of expected.filter(id => !['gameplan', 'squad', 'splitpush'].includes(id))) {
+      assert.ok(steps.some(line => line.includes('**Required**') && line.includes('/' + id + '/SKILL.md')),
+        name + ' must require ' + id);
+    }
   }
 });
 

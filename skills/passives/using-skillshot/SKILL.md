@@ -12,7 +12,11 @@ Consult the catalog when the task changes. Apply [Attunement](../attunement/SKIL
 - **Help** — For `skillshot help` or bare `skillshot`, give the best match and an example, or list the loadout by category including available combos. Wait for a task.
 - **Macros** — Choose a single task by intent. Use [Scout](../../macros/scout/SKILL.md) for exploration, [Hunt](../../macros/hunt/SKILL.md) for diagnosis and [Gameplan](../../macros/gameplan/SKILL.md) for planning. Return the requested result without starting a broader workflow.
 - **Abilities** — Use only when the user invokes one or explicitly asks for its function. Complexity alone never triggers an ability.
-- **Combos** — For a multi-step outcome, match the request to `combos/INDEX.md` at the workspace root and read the selected workflow. For example, finding a cause uses Hunt, while fixing the defect uses `bug-fix`. Resume the combo after each macro. Respect read-only, design-only and plan-only limits. If standalone skills lack the index, use the available skills within scope.
+- **Combos** — For implementation of any size, audits and onboarding, read `combos/INDEX.md` and the matching workflow. Use the outcome to route. A prescribed edit that changes the desired behavior uses `feature`. Restoring expected behavior uses `bug-fix`, even with a supplied patch. Finding a cause alone uses Hunt. Respect read-only, design-only and plan-only limits.
+
+Keep the selected combo active. Show its ordered checklist before work and update progress through handoff. Read and execute each applicable step. Record evidence, reasons for conditional skips and blockers. After a local skill, interruption or worker result, resume the first unfinished step. Never silently downgrade an implementation to a single macro. Assigned workers report their scoped evidence to the coordinator, who maintains the overall checklist.
+
+If standalone skills lack the index, disclose the gap and use available skills in scope. For implementation, check the checkout, establish a before-and-after check, implement, review, verify and report the workspace state. A standalone macro request stays within its requested scope.
 
 For `skillshot <name> <task>`, match a skill ID, short command or combo. Pass along the task and relevant context. For unknown names, offer the closest entries and leave the workspace alone. Before authorized delegation follow [role selection](references/delegation.md).
 
